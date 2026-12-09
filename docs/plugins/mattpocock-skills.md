@@ -1,20 +1,18 @@
 # mattpocock-skills 安装与使用
 
-**来源**：[Matt Pocock Skills](https://github.com/mattpocock/skills)，从第三方上游仓库加载。
+**来源**：[Matt Pocock Skills](https://github.com/mattpocock/skills)。
 
 这个插件提供规划、TDD、调试、领域建模、代码审查等工程工作流 Skills，不包含 MCP，也不要求安装外部 CLI。
 
 ## 安装
 
-先按根目录 [README](../../README.md#安装) 添加 `agent-forge` 市场，再执行：
+首次使用请先[添加市场](../../README.md#安装)。
 
 ```bash
 codex plugin add mattpocock-skills@agent-forge
-codex plugin list --marketplace agent-forge
 ```
 
-Claude Code 用户改用 `/plugin install mattpocock-skills@agent-forge`（先执行一次
-`/plugin marketplace add wei-3/agent-forge`）。
+Claude Code 用户改用 `/plugin install mattpocock-skills@agent-forge`。
 
 Codex 直接引用上游 `skills` 子目录，由市场声明网站和正式技能路径；保留当前上游 manifest 的 27 个技能，不包含 `misc` 或 `in-progress`。Claude Code 继续使用上游原生 manifest。
 
@@ -35,4 +33,4 @@ Codex 直接引用上游 `skills` 子目录，由市场声明网站和正式技�
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。更新方式见 [README：更新已安装插件](../../README.md#更新已安装插件)。
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。 [更新步骤](../../README.md#更新已安装插件)。

@@ -1,14 +1,6 @@
 # worktree-links
 
-`worktree-links` 是 Agent Forge 自有插件，同时支持 Codex 与 Claude Code。源码位于
-[wei-3/agent-forge](https://github.com/wei-3/agent-forge)，不接入或依赖其他插件市场。
-
-## 依赖
-
-- Node.js
-- git
-
-不需要安装 npm 依赖。
+`worktree-links` 在关联工作树中共享主工作区的本地忽略文件。依赖 Node.js 和 Git，无需安装 npm 包。[插件源码](https://github.com/wei-3/agent-forge)
 
 ## 安装
 

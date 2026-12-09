@@ -1,18 +1,16 @@
 # Obsidian 安装与使用
 
-**来源**：[Obsidian Skills](https://github.com/kepano/obsidian-skills)，从第三方上游仓库加载。
+**来源**：[Obsidian Skills](https://github.com/obsidianmd/obsidian-skills)。Codex 和 Claude Code 都从上游的 `plugins/obsidian` 子目录加载插件。
 
-这个插件提供 Obsidian Markdown、Bases、JSON Canvas、Obsidian CLI 和网页正文提取 Skills。直接处理 Markdown、Base 和 Canvas 文件时不需要外部 CLI。
+这个插件提供 Obsidian Markdown、Bases、JSON Canvas、Obsidian CLI 和网页正文提取 Skills，也支持通过 Obsidian Headless 同步和发布笔记库，以及用 Knap 从数据生成 Markdown。直接处理 Markdown、Base 和 Canvas 文件时不需要外部 CLI。
 
 ## 安装
 
 ```bash
 codex plugin add obsidian@agent-forge
-codex plugin list --marketplace agent-forge
 ```
 
-Claude Code 用户改用 `/plugin install obsidian@agent-forge`（先执行一次
-`/plugin marketplace add wei-3/agent-forge`）。
+Claude Code 用户改用 `/plugin install obsidian@agent-forge`。
 
 安装后新建一个 Codex 任务。
 
@@ -30,15 +28,19 @@ obsidian version
 
 CLI 会连接正在运行的 Obsidian；若未运行，首条命令会启动应用。
 
-仅使用 `defuddle` Skill 时，需要 Node.js，并安装：
+使用 `defuddle` 提取网页正文需要 Node.js。安装或升级前，先查询当前 npm 源的 `latest` 版本：
 
 ```bash
-npm install -g defuddle@0.19.6
-defuddle --help
+npm view defuddle@latest version
+```
+
+**defuddle 至少需要 0.19.6。** 该版本修复了 Markdown 输出保留的 HTML 可能包含不安全链接或事件处理器的问题。如果查询结果低于下限，先等待镜像同步或切换到已同步的 npm 源，再重新查询。确认版本达到下限后，安装并核对实际版本。[修复说明](https://github.com/kepano/defuddle/releases/tag/0.19.6)
+
+```bash
+npm install -g defuddle@latest
+npm ls -g defuddle --depth=0
 ```
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。更新方式见 [README：更新已安装插件](../../README.md#更新已安装插件)。Obsidian 桌面版通过其官方渠道更新。
-
-更新 `defuddle` 时重跑上一节的安装命令。0.19.6 修复了 Markdown 输出中保留的 HTML 可能携带不安全链接或事件处理器的问题。将来更新文档中的固定版本前，先核对上游发布说明。 [defuddle 0.19.6 发布说明](https://github.com/kepano/defuddle/releases/tag/0.19.6)
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。 [更新步骤](../../README.md#更新已安装插件)。Obsidian 桌面版通过其官方渠道更新。

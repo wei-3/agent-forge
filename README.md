@@ -1,6 +1,6 @@
 # Agent Forge
 
-Agent Forge 是一个优先支持 Codex、同时支持 Claude Code 的插件市场。每个插件都有中文指南，说明安装、配置和使用方法。
+Agent Forge 是面向 Codex 和 Claude Code 的插件市场。插件清单链接到各自的中文指南。
 
 ## 安装
 
@@ -13,7 +13,7 @@ codex plugin marketplace add wei-3/agent-forge
 codex plugin add humanizer@agent-forge
 ```
 
-安装后新建一个 Codex 任务以加载插件。
+运行 `codex plugin list --marketplace agent-forge` 确认安装结果，再新建 Codex 任务加载插件。
 
 ### Claude Code
 
@@ -54,39 +54,41 @@ codex plugin add humanizer@agent-forge
 
 ### Codex
 
-通过 Git 添加的 `agent-forge` 市场，需要先刷新市场快照，再重新安装插件。外链插件会取得上游默认分支的最新提交；Humanizer 的 Codex 兼容包随本市场更新：
+Git 市场先刷新快照，再重新安装所需插件。下面以 Obsidian 为例；本地市场只需执行第二条命令。
 
 ```bash
 codex plugin marketplace upgrade agent-forge
-codex plugin add <plugin-name>@agent-forge
+codex plugin add obsidian@agent-forge
 ```
 
-如果使用本仓库的本地 `.` 市场，直接重新安装插件：
-
-```bash
-codex plugin add <plugin-name>@agent-forge
-```
-
-更新后新建一个 Codex 任务，以加载更新后的 Skills、MCP 和 hooks。
-
-已安装的插件缓存不会自动同步上游更新。第三方外链不固定 commit SHA，因此不同时间安装的版本可能不同；上游推送、删除文件或调整目录都可能影响下一次安装。
+重新安装后，新建 Codex 任务加载插件。外链插件跟随上游默认分支，已安装的缓存不会自动更新。Humanizer 的 Codex 兼容包随本市场更新。
 
 ### Claude Code
 
-会话内没有单独更新一个插件的命令：在 `/plugin` 面板的 Marketplaces 里选中 `agent-forge` 触发市场更新，再执行 `/reload-plugins` 让新会话加载更新后的 Skills、MCP 和 hooks。第三方外链同样不固定 SHA，跟随上游默认分支最新提交。
+在终端单独更新 Obsidian：
+
+```bash
+claude plugin update obsidian@agent-forge
+```
+
+更新后重启 Claude Code。要在会话内刷新整个市场，可在 `/plugin` 面板的 Marketplaces 中更新 `agent-forge`，再执行 `/reload-plugins`。
 
 ## 本地开发
 
-在仓库根目录添加本地市场：
+在仓库根目录运行对应的终端命令。
+
+**Codex**
 
 ```bash
 codex plugin marketplace add .
-codex plugin add <插件名>@agent-forge
+codex plugin add humanizer@agent-forge
 ```
 
-```text
-/plugin marketplace add .
-/plugin install <插件名>@agent-forge
+**Claude Code**
+
+```bash
+claude plugin marketplace add ./
+claude plugin install humanizer@agent-forge
 ```
 
 ## 正式插件结构

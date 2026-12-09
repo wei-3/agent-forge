@@ -1,6 +1,6 @@
 # Agent Browser 安装与使用
 
-**来源**：[Vercel Agent Browser](https://github.com/vercel-labs/agent-browser)，从第三方上游仓库加载；[官方文档](https://agent-browser.dev)。
+**来源**：[Vercel Agent Browser](https://github.com/vercel-labs/agent-browser)；[官方文档](https://agent-browser.dev)。
 
 Agent Browser 通过 CLI 自动化操作浏览器，可用于网页测试、表单填写、截图和数据抽取。插件提供 Skills，CLI 和浏览器需要另行安装。
 
@@ -12,7 +12,6 @@ Codex：
 
 ```bash
 codex plugin add agent-browser@agent-forge
-codex plugin list --marketplace agent-forge
 ```
 
 安装后新建 Codex 任务，让插件生效。
@@ -55,11 +54,7 @@ agent-browser install
 agent-browser skills get core
 ```
 
-若提示子命令不存在，先更新 CLI。随后在新任务中输入：
-
-> 使用 agent-browser 打开 https://example.com，读取标题并截图，然后关闭浏览器。
-
-也可以在终端中验证。以下命令使用独立会话，最后一条会关闭该会话的浏览器：
+若提示子命令不存在，先更新 CLI。用独立会话验证浏览器操作：
 
 ```bash
 agent-browser --session agent-forge-check open https://example.com
@@ -73,7 +68,7 @@ agent-browser --session agent-forge-check close
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。操作步骤见 [README：更新已安装插件](../../README.md#更新已安装插件)。上游调整目录或技能后，可能影响下一次安装。
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。 [更新步骤](../../README.md#更新已安装插件)。
 
 CLI 需要单独更新：通过 npm 安装的执行 `npm install -g agent-browser@latest`，通过 Homebrew 安装的执行 `brew upgrade agent-browser`。更新后，按上游提示运行 `agent-browser install`。
 

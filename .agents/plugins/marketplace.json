@@ -128,16 +128,18 @@
     },
     {
       "name": "obsidian",
-      "description": "Skills for Obsidian Markdown, Bases, Canvas, CLI workflows, and web-content extraction.",
+      "description": "Skills for Obsidian Markdown, Bases, Canvas, CLI, Sync and Publish, web extraction, and templates.",
       "source": {
-        "source": "url",
-        "url": "https://github.com/kepano/obsidian-skills.git"
+        "source": "git-subdir",
+        "url": "https://github.com/obsidianmd/obsidian-skills.git",
+        "path": "./plugins/obsidian"
       },
+      "skills": "./skills/",
       "author": {
-        "name": "Steph Ango"
+        "name": "Obsidian"
       },
-      "repository": "https://github.com/kepano/obsidian-skills",
-      "homepage": "https://github.com/kepano/obsidian-skills",
+      "repository": "https://github.com/obsidianmd/obsidian-skills",
+      "homepage": "https://obsidian.md/",
       "license": "MIT",
       "policy": {
         "installation": "AVAILABLE",
@@ -237,6 +239,7 @@
         "./collection-schema-v3",
         "./datasets",
         "./flows",
+        "./mcp-testing",
         "./performance-testing",
         "./postman-mcp-server",
         "./variables",

@@ -8,15 +8,11 @@
 
 ```bash
 codex plugin add codegraph@agent-forge
-codex plugin list --marketplace agent-forge
 ```
 
-Claude Code 用户改用 `/plugin install codegraph@agent-forge`（先执行一次
-`/plugin marketplace add wei-3/agent-forge`）。
+Claude Code 用户改用 `/plugin install codegraph@agent-forge`。
 
 ## 安装 CLI
-
-使用 npm 安装最新 CLI：
 
 ```bash
 npm install -g @colbymchenry/codegraph
@@ -52,4 +48,6 @@ codex plugin marketplace upgrade agent-forge
 codex plugin add codegraph@agent-forge
 ```
 
-`codegraph upgrade` 会更新到上游最新版本。更新后新建一个 Codex 任务，让新任务加载更新后的插件。匿名遥测可用 `codegraph telemetry off` 关闭。
+升级 CLI 后，如果上游建议重建索引，在每个已有索引的项目根目录运行一次 `codegraph index`，再用 `codegraph status` 检查索引状态。详见 [CodeGraph 发布说明](https://github.com/colbymchenry/codegraph/releases)。
+
+新建 Codex 任务加载插件。匿名遥测可用 `codegraph telemetry off` 关闭。

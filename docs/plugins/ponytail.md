@@ -1,6 +1,6 @@
 # Ponytail 安装与使用
 
-**来源**：[Ponytail](https://github.com/DietrichGebert/ponytail)，从第三方上游仓库加载。
+**来源**：[Ponytail](https://github.com/DietrichGebert/ponytail)。
 
 Ponytail 的 Skills 遵循 YAGNI：只实现当前需要的功能，在保证正确性的前提下减少代码和设计复杂度。插件通过 Codex 生命周期 hooks 持续加载这些开发规则。
 
@@ -13,8 +13,7 @@ node --version
 codex plugin add ponytail@agent-forge
 ```
 
-Claude Code 用户改用 `/plugin install ponytail@agent-forge`（先执行一次
-`/plugin marketplace add wei-3/agent-forge`），随后在启用插件时按提示审核其声明的 hooks。
+Claude Code 用户改用 `/plugin install ponytail@agent-forge`，随后在启用插件时按提示审核其声明的 hooks。
 
 安装后：
 
@@ -26,4 +25,4 @@ Claude Code 用户改用 `/plugin install ponytail@agent-forge`（先执行一�
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。更新方式见 [README：更新已安装插件](../../README.md#更新已安装插件)。更新后重新审核 hooks，并新建任务。
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。 [更新步骤](../../README.md#更新已安装插件)。更新后重新审核 hooks，并新建任务。

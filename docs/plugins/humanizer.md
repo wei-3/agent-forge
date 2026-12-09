@@ -2,7 +2,7 @@
 
 **来源**：[Humanizer](https://github.com/blader/humanizer)，MIT 许可证。Codex 使用 Agent Forge 的本地兼容包装；Claude Code 直接加载上游原生插件。
 
-Humanizer 润色 AI 风格文本，减少套话和机械句式，同时保留原意与事实。它用于改善阅读体验，不保证绕过 AI 检测器。
+Humanizer 润色 AI 风格文本，减少套话和机械句式，同时保留原意与事实。
 
 ## 安装与验证
 
@@ -24,25 +24,23 @@ Claude Code：
 /humanizer:humanizer
 ```
 
-上游要求 Claude Code 2.1.142 或更新版本。Claude 端不使用本地兼容包。
+上游要求 Claude Code 2.1.142 或更新版本。
 
 ## 兼容包装与来源
 
 Codex CLI 0.153.4 实测忽略上游 manifest 中的 `skills: ["./"]`：能安装却没有技能。本地包将技能放入 `skills/humanizer/SKILL.md`，以原生 Codex manifest 声明技能目录和网站。
 
-- 上游版本为 `4.0.0`，兼容包版本为 `4.0.0-agent-forge.1`。 [上游发布说明](https://github.com/blader/humanizer/releases/tag/v4.0.0)
-- 上游提交为 [`b48c832f0f809c1b5658edbb838c2521b72f2413`](https://github.com/blader/humanizer/commit/b48c832f0f809c1b5658edbb838c2521b72f2413)。
+- 上游版本为 `4.0.0`，兼容包版本为 `4.0.0-agent-forge.2`。 [上游发布说明](https://github.com/blader/humanizer/releases/tag/v4.0.0)
+- 上游提交为 [`a32f24407364c74c812b43c15926d638bee1e072`](https://github.com/blader/humanizer/commit/a32f24407364c74c812b43c15926d638bee1e072)。
 - 规则正文保持上游原样。为通过本仓库的平面元数据校验，frontmatter 中的多行 description 改用带转义的字符串，metadata 改用行内映射，内容含义不变。
 - `agents/openai.yaml` 与 MIT `LICENSE` 原样保留；许可证版权归 Siqi Chen。
 - [upstream.json](../../plugins/humanizer/upstream.json) 记录上游来源、版本、提交、正文及附件 SHA-256，测试防止意外修改。
-
-该兼容包由 Agent Forge 维护，不属于上游官方 Codex 插件，也不自动追踪上游更新。
 
 ## 更新与手动同步
 
 Codex 用户按 [README：更新已安装插件](../../README.md#更新已安装插件) 刷新市场并重新安装，取得本市场已同步的兼容包。
 
-4.0.0 要求保留原文已有的事实，同时允许在表述笼统处补充已知属实的具体细节。
+4.0.0 要求保留原文已有的事实，同时允许在表述笼统处补充已知属实的具体细节。对于聊天和评论等非正式文本，保留原有口吻；没有发现 AI 写作痕迹时，原样返回。
 
 维护者同步时：
 

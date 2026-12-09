@@ -1,6 +1,6 @@
 {
   "name": "humanizer",
-  "version": "4.0.0-agent-forge.1",
+  "version": "4.0.0-agent-forge.2",
   "description": "Codex compatibility packaging of Humanizer 4.0.0. Rewrite AI-sounding prose while preserving meaning.",
   "author": {
     "name": "blader"

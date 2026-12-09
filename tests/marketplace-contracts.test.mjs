@@ -74,8 +74,9 @@ const THIRD_PARTY_PLUGINS = {
   },
   obsidian: {
     source: {
-      source: 'url',
-      url: 'https://github.com/kepano/obsidian-skills.git',
+      source: 'git-subdir',
+      url: 'https://github.com/obsidianmd/obsidian-skills.git',
+      path: './plugins/obsidian',
     },
     authentication: 'ON_INSTALL',
     category: 'Productivity',
@@ -786,6 +787,7 @@ test('Postman uses skills-only direct MCP on Codex and native configuration on C
     './collection-schema-v3',
     './datasets',
     './flows',
+    './mcp-testing',
     './performance-testing',
     './postman-mcp-server',
     './variables',
@@ -930,6 +932,8 @@ test('Claude Code marketplace mirrors the Codex plugin lineup', () => {
   }
 
   const claudeTwg = claudeMarketplace.plugins.find((plugin) => plugin.name === 'twg');
+  const claudeObsidian = claudeMarketplace.plugins.find((plugin) => plugin.name === 'obsidian');
+  assert.deepEqual(claudeObsidian.source, THIRD_PARTY_PLUGINS.obsidian.source);
   assert.equal(
     claudeTwg.license,
     undefined,
