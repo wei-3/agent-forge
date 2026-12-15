@@ -1,17 +1,17 @@
 # Postman 安装与使用
 
-**来源**：[Postman Plugin](https://github.com/postmanlabs/postman-plugin)，从第三方上游仓库加载。
+**来源**：[Postman Plugin](https://github.com/postmanlabs/postman-plugin)。
 
-安装入口为 `postman@agent-forge`，两端使用同一官方仓库，但接入方式不同：
+Codex 从上游 `skills` 目录加载市场清单中的 20 个技能。市场直接注册 HTTP MCP 和内联 hook，无需连接 ChatGPT Postman App。
 
-- Codex 从上游 `skills` 子目录加载市场声明的 19 个技能。市场单独注册 HTTP MCP 和简短的内联 hook，无需连接 ChatGPT Postman App。
-- Claude Code 仍从仓库根目录加载官方原生插件，使用其技能、MCP 和 hooks。
+Claude Code 从上游仓库根目录加载官方插件，使用自带的技能、MCP 和 hooks。
 
-其中 `application-testing` 用于运行已有 Playwright 测试、捕获网络流量并对照 Postman Collection 契约检查；需要项目已配置 Playwright 端到端测试。
+- `mcp-testing` 可检查、调试本地或远程 MCP 服务，并为其编写测试。
+- `application-testing` 运行项目已有的 Playwright 端到端测试，捕获网络流量，并对照 Postman Collection 检查请求和响应。
 
 ## 安装与认证
 
-先按 [README：安装](../../README.md#安装) 注册 `agent-forge` 市场，再安装：
+先按 [README](../../README.md#安装) 添加 `agent-forge` 市场。
 
 ```bash
 codex plugin add postman@agent-forge
@@ -19,43 +19,43 @@ codex mcp login postman
 codex mcp list
 ```
 
-Claude Code 用户执行：
+**Claude Code**
 
 ```text
 /plugin install postman@agent-forge
 ```
 
-安装后按宿主中的插件/MCP 连接提示完成授权，并在新会话中执行“列出我的 Postman workspaces”等只读查询验证连接。Codex 市场注册的 MCP 服务键为 `postman`，端点为 `https://mcp.postman.com/mcp`。宿主可能为插件服务添加命名空间，应以实际显示的名称和认证入口为准，避免重复注册同一服务。
+按提示完成 MCP 授权。新建会话，输入“列出我的 Postman workspaces”验证连接。
 
-插件安装、MCP 授权与 Postman CLI 登录是独立步骤，不能以其中一步成功推断其余步骤完成。Codex 使用 ChatGPT 账号登录也不替代 Postman MCP 授权。其他区域的端点和认证方式须按上游说明单独核实。
+服务名为 `postman`，端点为 `https://mcp.postman.com/mcp`。如果客户端显示的服务名带命名空间，请使用完整名称。其他区域的端点和认证方式请查阅上游说明。
 
-## 启动行为与外部依赖
+## 启动 hook
 
-Codex 使用市场维护的简短内联 SessionStart hook。它在会话启动、清空和压缩后提示：涉及实质性工作的 API 工程任务先加载 `postman:api-engineer`，具体任务可直接使用对应的专用技能，用户指令优先。
+Codex 的 SessionStart hook 会在会话启动、清空或压缩时提示如何选择技能。处理综合性 API 工程任务时用 `postman:api-engineer`，具体任务可直接选择对应技能。市场维护的 hook 只执行 `echo`。Claude Code 使用上游 Bash hook。
 
-该 hook 只输出指令，不访问网络或修改文件。它与上游完整 hook 不同，也不会自动跟随上游 hook 更新。Claude Code 使用官方完整 hook。
+首次使用或 hook 变更后，在 Codex CLI 的 `/hooks` 中审核并确认信任，再新建会话。Codex 会跳过未受信任的 hook。[官方说明](https://developers.openai.com/plugins/build/plugins#bundled-hooks)
 
-Codex 安装或启用插件不会自动信任其 hook。首次使用时，在交互式 CLI 中打开 `/hooks`，审阅并信任当前 Postman hook，再新建会话验证；未信任的 hook 会被跳过。后续更新若改变 hook 定义，需要重新审阅。参见 [官方 hook 信任说明](https://developers.openai.com/plugins/build/plugins#bundled-hooks)。
-
-Codex 内联 hook 使用 shell 的 `echo`，不依赖上游脚本路径；Claude Code 官方 hook 使用 Bash。技能子目录没有原生 manifest，Codex 安装版本可能显示为 `local`，这不表示源码来自本地，也不能与 Claude Code 的插件版本号直接比较。
+Codex 从技能子目录安装，版本可能显示为 `local`。
 
 ## 按需使用 Postman CLI
 
-MCP 工作流不要求先安装 CLI。需要本地 CLI 命令时，按官方 `cli-install` 技能或 [Postman CLI 安装说明](https://learning.postman.com/docs/postman-cli/postman-cli-installation/) 安装，再检查实际版本与所用命令。
+使用 MCP 无需安装 CLI。需要在本地运行命令时，按 `cli-install` 技能或 [Postman CLI 安装说明](https://learning.postman.com/docs/postman-cli/postman-cli-installation/)安装，再检查版本和可用命令。
 
 ```bash
 postman --version
 postman --help
 ```
 
-上游未声明全插件统一的 CLI 最低版本，旧文档的 `1.45.0` 不再作为审核基线。按对应技能及命令帮助核实功能要求；例如 [API simulation](https://github.com/postmanlabs/postman-plugin/blob/main/skills/api-simulation/SKILL.md) 要求 CLI 至少为 `1.70.0`。不要把这一功能门槛当作所有技能的统一要求。
+CLI 最低版本取决于所用技能。例如，[API simulation](https://github.com/postmanlabs/postman-plugin/blob/main/skills/api-simulation/SKILL.md) 要求 CLI 至少为 `1.70.0`。
 
-`postman init` 可以在临时会话中初始化仓库。初始化或绑定工作区时参考官方 [`workspaces` 技能](https://github.com/postmanlabs/postman-plugin/blob/main/skills/workspaces/SKILL.md)。需要登录 CLI 时执行 `postman login`，并将 API Key 保留在仓库和市场清单之外。MCP 需要单独授权。
+在临时会话中可用 `postman init` 初始化仓库。初始化或绑定工作区时，参考官方 [`workspaces` 技能](https://github.com/postmanlabs/postman-plugin/blob/main/skills/workspaces/SKILL.md)。
 
-绑定工作区后的部分 CLI 操作会向 Postman 上报产物或活动；支持时可用 `--report-events=false` 控制单次 CLI 上报，但它不控制 MCP 请求。执行前应核对命令行为，不能把“本地优先”理解为所有数据仅保留本地。
+需要登录 CLI 时运行 `postman login`。不要把 API Key 写入仓库或市场清单。MCP 需单独授权。
+
+绑定工作区后，部分 CLI 操作会向 Postman 上报产物或活动。支持 `--report-events=false` 的命令可用它关闭本次上报。该参数不影响 MCP 请求。
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。更新方式见 [README：更新已安装插件](../../README.md#更新已安装插件)。已安装缓存不会因上游提交而即时更新。
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新步骤](../../README.md#更新已安装插件)
 
-Codex 的技能路径清单和内联 hook 由本市场维护。上游增删技能目录时，市场需要同步清单。Claude Code 的技能和 hooks 随官方整包更新。
+上游增删技能目录时，维护者需更新 Codex 市场清单。Claude Code 的技能和 hooks 随官方插件一起更新。

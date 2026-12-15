@@ -1,25 +1,24 @@
 # Show Me 安装与使用
 
-**来源**：[HumanLayer Skills](https://github.com/humanlayer/skills)，从第三方上游仓库加载。
+**来源**：[HumanLayer Skills](https://github.com/humanlayer/skills)。
 
-Show Me 根据当前话题选择伪代码、调用树、目录树、Mermaid、结构 diff 或独立 HTML 来解释问题。
+Show Me 用伪代码、调用树、目录树、Mermaid 图、结构 diff 或独立 HTML 解释当前问题。
 
-插件只提供 Show Me 同名技能，不包含 HumanLayer 的其他插件。Claude Code 加载上游 `plugins/show-me`；Codex 加载其 `skills` 子目录，由市场声明技能与网站信息。
+市场只提供 HumanLayer 的 Show Me 技能。Claude Code 加载上游 `plugins/show-me`，Codex 加载其中的 `skills` 子目录。市场清单指定 Codex 的技能和网站信息。
 
 ## 安装
 
-先按根目录 [README](../../README.md#安装) 添加 `agent-forge` 市场。
+先按 [README](../../README.md#安装) 添加 `agent-forge` 市场。
 
-Codex：
+**Codex**
 
 ```bash
 codex plugin add show-me@agent-forge
-codex plugin list --marketplace agent-forge
 ```
 
-已安装该插件的 Codex 用户需重新执行安装命令，替换旧 manifest 缓存，再新建任务。Codex 端版本可能显示为 `local`，因为 Skills 子目录没有上游插件 manifest。
+如果已安装旧版，请重新安装以刷新 manifest 缓存，再新建任务。技能子目录没有独立的插件 manifest，因此 Codex 可能显示版本为 `local`。
 
-Claude Code：
+**Claude Code**
 
 ```text
 /plugin install show-me@agent-forge
@@ -28,30 +27,30 @@ Claude Code：
 
 ## 使用与验证
 
-上游在 Claude Code 的技能 frontmatter 和 Codex 的 `agents/openai.yaml` 中都禁用了隐式调用，需要明确选择技能。
+两端都需要手动调用。上游在 Claude Code 的技能 frontmatter 和 Codex 的 `agents/openai.yaml` 中禁用了隐式调用。
 
-Codex 可输入 `$show-me` 并从技能选择器选择对应技能，例如：
+在 Codex 中输入 `$show-me`，从列表中选择技能。
 
 ```text
 $show-me 用调用树解释当前讨论的请求处理流程。
 ```
 
-Claude Code 插件技能使用带命名空间的命令：
+在 Claude Code 中使用带命名空间的命令。
 
 ```text
 /show-me:show-me 用调用树解释当前讨论的请求处理流程。
 ```
 
-确认技能能被选择，并输出与上下文一致的图解或结构草图，即可完成基本验证。生成 HTML 时，确认文件已保存且能打开预览。
-
 ## 外部依赖与兼容性
 
-不包含 MCP 或 hooks，不需要额外 CLI、API Key 或账号认证。生成 HTML 时需要可写的输出目录及浏览器或宿主预览能力；Mermaid 的显示效果取决于客户端是否支持渲染。
+插件不含 MCP 或 hooks，无需额外安装 CLI、提供 API Key 或登录。
 
-上游 HTML 示例使用 macOS 的 `open` 命令。其他系统应使用宿主预览功能或相应的文件打开方式，不要照搬该命令。
+生成 HTML 需要可写目录，预览时可用浏览器或客户端的预览功能。Mermaid 图需要客户端支持渲染。
+
+上游示例用 macOS 的 `open` 打开 HTML。其他系统请用客户端预览或系统自带的打开方式。
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。更新方式见 [README：更新已安装插件](../../README.md#更新已安装插件)。上游目录或技能行为变化可能影响下一次安装。
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新步骤](../../README.md#更新已安装插件)
 
 市场已经提供该技能，不需要再运行上游的 `npx skills add`，以免重复安装。

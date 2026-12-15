@@ -69,11 +69,15 @@
     },
     {
       "name": "obsidian",
-      "description": "Skills for Obsidian Markdown, Bases, Canvas, CLI workflows, and web-content extraction.",
-      "source": { "source": "github", "repo": "kepano/obsidian-skills" },
-      "author": { "name": "Steph Ango" },
-      "repository": "https://github.com/kepano/obsidian-skills",
-      "homepage": "https://github.com/kepano/obsidian-skills",
+      "description": "Skills for Obsidian Markdown, Bases, Canvas, CLI, Sync and Publish, web extraction, and templates.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/obsidianmd/obsidian-skills.git",
+        "path": "./plugins/obsidian"
+      },
+      "author": { "name": "Obsidian" },
+      "repository": "https://github.com/obsidianmd/obsidian-skills",
+      "homepage": "https://obsidian.md/",
       "license": "MIT",
       "category": "Productivity"
     },

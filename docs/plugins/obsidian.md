@@ -1,44 +1,52 @@
 # Obsidian 安装与使用
 
-**来源**：[Obsidian Skills](https://github.com/kepano/obsidian-skills)，从第三方上游仓库加载。
+**来源**：[Obsidian Skills](https://github.com/obsidianmd/obsidian-skills)。Codex 和 Claude Code 都从上游的 `plugins/obsidian` 子目录加载插件。
 
-这个插件提供 Obsidian Markdown、Bases、JSON Canvas、Obsidian CLI 和网页正文提取 Skills。直接处理 Markdown、Base 和 Canvas 文件时不需要外部 CLI。
+直接编辑 Obsidian Markdown、Bases 和 JSON Canvas 文件无需安装 CLI。
+
+插件也支持通过 Obsidian CLI 操作笔记、提取网页正文、用 Obsidian Headless 同步和发布笔记库，以及用 Knap 将数据转成 Markdown。
 
 ## 安装
 
 ```bash
 codex plugin add obsidian@agent-forge
-codex plugin list --marketplace agent-forge
 ```
 
-Claude Code 用户改用 `/plugin install obsidian@agent-forge`（先执行一次
-`/plugin marketplace add wei-3/agent-forge`）。
-
-安装后新建一个 Codex 任务。
+Codex 用户安装后新建任务。Claude Code 用户改用 `/plugin install obsidian@agent-forge`。
 
 ## 可选外部工具
 
-使用 `obsidian-cli` Skill 时：
+### 使用 `obsidian-cli`
 
 1. 安装 Obsidian 桌面版 1.12.7 或更高版本。
-2. 在 Obsidian 的 `Settings → General` 打开 `Command line interface`，按提示注册命令。
-3. 验证：
+2. 在 `Settings → General` 中开启 `Command line interface`，按提示注册命令。
+3. 运行以下命令检查版本。
 
 ```bash
 obsidian version
 ```
 
-CLI 会连接正在运行的 Obsidian；若未运行，首条命令会启动应用。
+CLI 会连接正在运行的 Obsidian。如果应用尚未启动，首条命令会启动它。
 
-仅使用 `defuddle` Skill 时，需要 Node.js，并安装：
+### 用 `defuddle` 提取网页正文
+
+需要 Node.js。安装或升级前，先检查当前 npm 源的 `latest` 版本。
 
 ```bash
-npm install -g defuddle@0.19.6
-defuddle --help
+npm view defuddle@latest version
+```
+
+**请使用 defuddle 0.19.6 或更高版本。** 0.19.6 修复了 Markdown 输出中的 HTML 可能保留不安全链接或事件处理器的问题。[修复说明](https://github.com/kepano/defuddle/releases/tag/0.19.6)
+
+如果版本低于 0.19.6，等待镜像同步或更换 npm 源后再查。确认版本符合要求后，安装并核对实际版本。
+
+```bash
+npm install -g defuddle@latest
+npm ls -g defuddle --depth=0
 ```
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。更新方式见 [README：更新已安装插件](../../README.md#更新已安装插件)。Obsidian 桌面版通过其官方渠道更新。
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新步骤](../../README.md#更新已安装插件)
 
-更新 `defuddle` 时重跑上一节的安装命令。0.19.6 修复了 Markdown 输出中保留的 HTML 可能携带不安全链接或事件处理器的问题。将来更新文档中的固定版本前，先核对上游发布说明。 [defuddle 0.19.6 发布说明](https://github.com/kepano/defuddle/releases/tag/0.19.6)
+Obsidian 桌面版通过其官方渠道更新。

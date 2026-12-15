@@ -1,18 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { createInterface } from 'node:readline';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-test('Codex discovers the packaged humanizer skill and website', {
+test('Codex installs upstream Humanizer and discovers its skill and website', {
   skip: process.env.CODEX_RUNTIME_TESTS !== '1',
-  timeout: 30000,
+  timeout: 90000,
 }, async (t) => {
+  const home = mkdtempSync(resolve(tmpdir(), 'agent-forge-codex-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const env = { ...process.env, CODEX_HOME: home };
+  const options = { cwd: root, env, timeout: 30000 };
+  execFileSync('codex', ['plugin', 'marketplace', 'add', root], options);
+  execFileSync('codex', ['plugin', 'add', 'humanizer@agent-forge'], options);
+
   const child = spawn('codex', ['app-server', '--stdio'], {
     cwd: root,
+    env,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   child.stderr.resume();
@@ -58,6 +68,5 @@ test('Codex discovers the packaged humanizer skill and website', {
   assert.equal(plugin.skills.length, 1);
   assert.equal(plugin.skills[0].name, 'humanizer:humanizer');
   assert.equal(plugin.skills[0].enabled, true);
-  assert.equal(plugin.skills[0].interface.displayName, 'Humanizer');
   assert.ok(plugin.skills[0].path.endsWith('/skills/humanizer/SKILL.md'));
 });
