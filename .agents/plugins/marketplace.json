@@ -45,11 +45,17 @@
     },
     {
       "name": "humanizer",
+      "description": "Rewrite AI-sounding text so it reads like the writer without changing what it says.",
       "source": {
-        "source": "local",
-        "path": "./plugins/humanizer"
+        "source": "url",
+        "url": "https://github.com/blader/humanizer.git"
+      },
+      "author": {
+        "name": "blader"
       },
       "repository": "https://github.com/blader/humanizer",
+      "homepage": "https://github.com/blader/humanizer",
+      "license": "MIT",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

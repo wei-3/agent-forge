@@ -1,5 +1,4 @@
 import test from 'node:test';
-import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -53,6 +52,14 @@ const THIRD_PARTY_PLUGINS = {
     },
     authentication: 'ON_INSTALL',
     category: 'Developer Tools',
+  },
+  humanizer: {
+    source: {
+      source: 'url',
+      url: 'https://github.com/blader/humanizer.git',
+    },
+    authentication: 'ON_INSTALL',
+    category: 'Productivity',
   },
   'show-me': {
     source: {
@@ -741,31 +748,18 @@ test('agent-browser loads upstream skills on both hosts without bundling the CLI
   assert.match(guide, /agent-browser --session agent-forge-check close/u);
 });
 
-test('humanizer uses a local Codex compatibility package and the upstream Claude plugin', () => {
+test('humanizer inherits the upstream plugin on both hosts', () => {
   const codex = readJson(MARKETPLACE_PATH).plugins.find(({ name }) => name === 'humanizer');
   const claude = readJson(CLAUDE_MARKETPLACE_PATH).plugins.find(({ name }) => name === 'humanizer');
-  assert.deepEqual(codex?.source, { source: 'local', path: './plugins/humanizer' });
+  assert.deepEqual(codex.source, THIRD_PARTY_PLUGINS.humanizer.source);
   assert.deepEqual(claude.source, { source: 'github', repo: 'blader/humanizer' });
-  assert.equal(claude.skills, undefined);
   assert.equal(claude.strict, undefined);
-  const root = join(REPO_ROOT, 'plugins/humanizer');
-  const manifest = readJson(join(root, '.codex-plugin/plugin.json'));
-  assert.equal(manifest.skills, './skills/');
-  assert.equal(manifest.license, 'MIT');
-  assert.equal(manifest.interface.websiteURL, 'https://github.com/blader/humanizer');
-  const upstream = readJson(join(root, 'upstream.json'));
-  assert.match(upstream.commit, /^[a-f0-9]{40}$/u);
-  assert.equal(upstream.repository, manifest.repository);
-  assert.ok(manifest.version.startsWith(`${upstream.version}-agent-forge.`));
-  const skill = readFileSync(join(root, 'skills/humanizer/SKILL.md'), 'utf8');
-  const { metadata } = parseSkillFrontmatter(skill, 'humanizer/humanizer');
-  assert.equal(JSON.parse(metadata).version, upstream.version, 'Humanizer skill version must match upstream.json');
-  const body = skill.replace(/^---\n[\s\S]*?\n---\n/u, '');
-  assert.equal(createHash('sha256').update(body).digest('hex'), upstream.bodySha256);
-  for (const [path, hash] of Object.entries(upstream.files)) {
-    assert.equal(createHash('sha256').update(readFileSync(join(root, path))).digest('hex'), hash);
+  for (const plugin of [codex, claude]) {
+    assert.equal(plugin.skills, undefined);
+    assert.equal(plugin.homepage, 'https://github.com/blader/humanizer');
+    assert.equal(plugin.license, 'MIT');
   }
-  assert.match(readFileSync(join(root, 'LICENSE'), 'utf8'), /Copyright \(c\) 2025 Siqi Chen/u);
+  assert.equal(existsSync(join(REPO_ROOT, 'plugins/humanizer')), false);
 });
 
 test('Postman uses skills-only direct MCP on Codex and native configuration on Claude', () => {
