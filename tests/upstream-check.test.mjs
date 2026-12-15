@@ -36,6 +36,39 @@ test('both host manifests and MCP files are checked independently', () => {
   assert.match(result.join(), /\.mcp.json/);
 });
 
+function checkPostman(overrides = {}) {
+  const tree = new Map([...files, ['mcp.claude-code.json', 'claude'], ['mcp.codex.json', 'codex']]);
+  const server = { type: 'http', url: 'https://mcp.postman.com/mcp' };
+  const configs = {
+    claude: { postman: { ...server, headers: { 'User-Agent': 'postman-claude-code-plugin/9.8.7' } } },
+    codex: { 'postman-mcp': {
+      ...server,
+      http_headers: {
+        'X-Plugin-Version': '9.8.7',
+        'User-Agent': 'postman-codex-plugin/9.8.7',
+        'X-Source': 'postman-codex-plugin',
+      },
+      ...overrides,
+    } },
+  };
+  return checkPlugin({ ...codex, name: 'postman' }, claude, tree, sha => ({ mcpServers: configs[sha] }));
+}
+
+test('Postman version headers and descriptive metadata do not require review', () => {
+  assert.deepEqual(checkPostman({ description: 'Updated', displayName: 'Postman', icons: [] }), []);
+});
+
+test('connection changes still alert alongside version changes without exposing values', () => {
+  for (const change of [
+    { url: 'https://mcp.postman.com/v2/mcp' },
+    { type: 'sse' },
+    { http_headers: { 'X-Source': 'postman-codex-plugin', 'User-Agent': 'postman-codex-plugin/9.8.7', Authorization: 'private' } },
+    { command: 'other' },
+  ]) {
+    assert.deepEqual(checkPostman(change), ['请复核 MCP 配置 mcp.codex.json']);
+  }
+});
+
 test('a truncated or missing tree must never count as a clean scan', () => {
   assert.throws(() => fileMap({ truncated: true, tree: [] }));
   assert.throws(() => fileMap({}));
