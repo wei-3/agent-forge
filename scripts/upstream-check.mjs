@@ -1,17 +1,52 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path/posix';
+import { isDeepStrictEqual } from 'node:util';
 
+const postman = { type: 'http', url: 'https://mcp.postman.com/mcp' };
 const mcpFiles = {
   context7: {
-    'plugins/claude/context7/.mcp.json': '30c7cd96a87de472278d5ed5e3bb1f722c1245d7',
-    'plugins/codex/context7/.mcp.json': 'c5280c5f96d86cf3a83b0110c7229d031b8a1ca5',
+    'plugins/claude/context7/.mcp.json': {
+      context7: { type: 'http', url: 'https://mcp.context7.com/mcp?client=claude-code-plugin' },
+    },
+    'plugins/codex/context7/.mcp.json': {
+      context7: { type: 'http', url: 'https://mcp.context7.com/mcp' },
+    },
   },
   postman: {
-    'mcp.claude-code.json': '7dc0992732ed6ac6701201563b622c53f88e0679',
-    'mcp.codex.json': 'b5f21ed4da65edc14d7a2f833c56972aacf5e456',
+    'mcp.claude-code.json': {
+      postman: { ...postman, headers: { 'user-agent': 'postman-claude-code-plugin' } },
+    },
+    'mcp.codex.json': {
+      'postman-mcp': {
+        ...postman,
+        http_headers: { 'x-source': 'postman-codex-plugin', 'user-agent': 'postman-codex-plugin' },
+      },
+    },
   },
 };
+
+const connectionFields = [
+  'type', 'transport', 'url', 'command', 'args', 'cwd', 'env', 'env_vars',
+  'auth', 'oauth', 'bearer_token_env_var', 'env_http_headers', 'headersHelper', 'enabled',
+];
+
+function connectionSettings({ mcpServers }) {
+  return Object.fromEntries(Object.entries(mcpServers).map(([name, server]) => {
+    const settings = Object.fromEntries(Object.entries(server).filter(([key]) => connectionFields.includes(key)));
+    for (const field of ['headers', 'http_headers']) {
+      if (!(field in server)) continue;
+      const headers = {};
+      for (const [key, value] of Object.entries(server[field])) {
+        const header = key.toLowerCase();
+        if (header === 'x-plugin-version') continue;
+        headers[header] = header === 'user-agent' ? value.replace(/\/\d[\w.+-]*$/, '') : value;
+      }
+      if (Object.keys(headers).length) settings[field] = headers;
+    }
+    return [name, settings];
+  }));
+}
 
 const cliMajors = {
   'agent-browser': 0,
@@ -25,7 +60,7 @@ export function fileMap({ truncated, tree }) {
   return new Map(tree.filter(file => file.type === 'blob').map(file => [file.path, file.sha]));
 }
 
-export function checkPlugin(codex, claude, files) {
+export function checkPlugin(codex, claude, files, readConfig) {
   const findings = [];
   const paths = [...files.keys()];
   for (const [host, plugin] of [['codex', codex], ['claude', claude]]) {
@@ -66,8 +101,10 @@ export function checkPlugin(codex, claude, files) {
       if (pattern.test(relative)) findings.push(`Codex 未登记 ${path}`);
     }
   }
-  for (const [path, sha] of Object.entries(mcpFiles[codex.name] ?? {})) {
-    if (files.get(path) !== sha) findings.push(`请复核 MCP 配置 ${path}`);
+  for (const [path, expected] of Object.entries(mcpFiles[codex.name] ?? {})) {
+    if (!files.has(path) || !isDeepStrictEqual(connectionSettings(readConfig(files.get(path))), expected)) {
+      findings.push(`请复核 MCP 配置 ${path}`);
+    }
   }
   return findings;
 }
@@ -112,9 +149,11 @@ function scan() {
     const repo = plugin.repository.replace('https://github.com/', '');
     const tree = json('gh', ['api', `repos/${repo}/git/trees/HEAD?recursive=1`]);
     console.log(repo, tree.sha);
-    const problems = checkPlugin(plugin, claude.find(item => item.name === plugin.name), fileMap(tree));
+    const readConfig = sha => json('gh', ['api', '-H', 'Accept: application/vnd.github.raw+json',
+      `repos/${repo}/git/blobs/${sha}`]);
+    const problems = checkPlugin(plugin, claude.find(item => item.name === plugin.name), fileMap(tree), readConfig);
     for (const problem of problems) {
-      const safe = problem.replace(/[^a-zA-Z0-9._/ 一-龥]/gu, '_');
+      const safe = problem.replace(/[^a-zA-Z0-9._/ 一-龥-]/gu, '_');
       findings.push(`[${plugin.name}](${plugin.repository}) ${safe}`);
     }
   }

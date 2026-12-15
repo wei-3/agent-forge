@@ -117,7 +117,7 @@ plugins/<plugin-name>/
 [Weekly upstream check](.github/workflows/upstream-check.yml) 每周一新加坡时间 09:00 在默认分支运行。要手动检查，请在 GitHub Actions 中选择该工作流，点击 **Run workflow** 并选择默认分支。
 
 - 普通更新只记录提交和版本。检查不会修改代码或升级本机插件。
-- 插件入口缺失、Codex 技能清单与上游不符、受监控的 MCP 文件变化或 npm 主版本变化时，工作流创建或更新一条汇总 Issue。
+- 插件入口缺失、Codex 技能清单与上游不符、MCP 连接配置变化或 npm 包主版本变化时，工作流创建或更新一条汇总 Issue。
 - 完整检查通过后自动关闭该 Issue。请求失败或文件树不完整时，工作流报错并保留原 Issue。
 
 本地只读检查需要 Node.js 24.2+、curl 和已登录的 GitHub CLI。在仓库根目录运行以下命令。
@@ -127,4 +127,6 @@ node scripts/upstream-check.mjs
 node --test
 ```
 
-[检查脚本](scripts/upstream-check.mjs) 跟踪 Context7、Postman 的 MCP 文件和 Agent Browser、CodeGraph、Lark、defuddle 的 npm 主版本。确认兼容后再更新脚本中的 `mcpFiles` 或 `cliMajors`。同一主版本内的行为变化仍需人工核对。
+[检查脚本](scripts/upstream-check.mjs) 比较 Context7 和 Postman 的服务名、完整 URL、传输方式和请求头等连接配置。插件版本、`X-Plugin-Version` 和 `User-Agent` 末尾的版本号不触发提醒。URL 路径变化会改变请求地址，仍需复核。
+
+脚本还检查 Agent Browser、CodeGraph、Lark 和 defuddle 的 npm 主版本。确认兼容后再更新 `mcpFiles` 或 `cliMajors`。同一主版本内的行为变化仍需人工核对。
