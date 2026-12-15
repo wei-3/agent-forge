@@ -1,23 +1,20 @@
-# Superpowers 安装与使用
+# Superpowers
 
-**来源**：[Superpowers](https://github.com/obra/superpowers)。
-
-Superpowers 支持头脑风暴、TDD、系统化调试、计划执行、子代理协作和代码审查。无需配置 MCP、登录账号或另装 CLI。
+[Superpowers](https://github.com/obra/superpowers) 可帮你梳理需求、制定计划、用 TDD 开发、调试和审查代码，也支持子代理协作。
 
 ## 安装
 
-```bash
-codex plugin add superpowers@agent-forge
-```
+先[添加市场](../../README.md#安装)，再按客户端选择命令。
 
-Claude Code 用户改用 `/plugin install superpowers@agent-forge`。
+- Codex 运行 `codex plugin add superpowers@agent-forge`，然后新建任务。
+- Claude Code 输入 `/plugin install superpowers@agent-forge`，再执行 `/reload-plugins`。
 
-Codex 用户安装后新建任务，试着提出以下请求。
+无需登录、安装 CLI 或配置 MCP。当前 Codex 插件未声明需要审核的 hooks。
 
-> 使用 `superpowers:brainstorming` 帮我梳理这个功能。
+## 使用
 
-插件无需初始化。当前 Codex manifest 未声明需要审核的 hooks。
+> 用 `superpowers:brainstorming` 帮我梳理这个功能，先确认需求和边界。
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新步骤](../../README.md#更新已安装插件)
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新插件](../../README.md#更新已安装插件)

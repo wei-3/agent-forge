@@ -1,27 +1,24 @@
-# Context7 安装与使用
+# Context7
 
-**来源**：[Context7](https://github.com/upstash/context7)。
+[Context7](https://github.com/upstash/context7) 通过远程 MCP 查询指定版本的库文档和示例，无需 Node.js 或 Context7 CLI。
 
-Context7 通过远程 MCP 查询指定版本的库文档，无需安装 Node.js 或 Context7 CLI。
+## 安装
 
-## 安装与认证
+先[添加市场](../../README.md#安装)，再按客户端选择命令。
 
-Codex 首次连接通常会自动打开 OAuth 授权页。只有授权页未打开或需要重新登录时，才执行第二条命令 `codex mcp login context7`。
+- Codex 运行 `codex plugin add context7@agent-forge`，然后新建任务。
+- Claude Code 输入 `/plugin install context7@agent-forge`，再执行 `/reload-plugins`。
 
-```bash
-codex plugin add context7@agent-forge
-codex mcp login context7
-codex mcp list
-```
+## 授权与验证
 
-Claude Code 用户改用 `/plugin install context7@agent-forge`，随后按插件提示完成 MCP 授权。
+首次连接时，按浏览器提示完成 OAuth 授权。Codex 未打开授权页或需要重新登录时，运行 `codex mcp login context7`。用 `codex mcp list` 检查连接。
 
-安装后新建任务，试着提出以下请求。
+市场已注册 MCP，跳过 `npx ctx7 setup --codex` 和 `codex mcp add context7`。
 
-> 使用 Context7 查询 React `useEffect` 的最新文档。
+新建会话后试试以下请求。
 
-## 更新与注意事项
+> 用 Context7 查询 React 的 `useEffect` 文档，给出清理订阅的示例。
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新步骤](../../README.md#更新已安装插件)
+## 更新
 
-市场已注册 Context7 MCP。请勿重复执行 `npx ctx7 setup --codex` 或 `codex mcp add context7 ...`。
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新插件](../../README.md#更新已安装插件)

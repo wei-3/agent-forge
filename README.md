@@ -1,10 +1,10 @@
 # Agent Forge
 
-Agent Forge 是 Codex 和 Claude Code 的插件市场。点击清单中的插件名，查看中文使用指南。
+Agent Forge 是 Codex 和 Claude Code 的插件市场。点击[插件清单](#插件清单)中的名称查看安装要求和用法。
 
 ## 安装
 
-首次使用时先添加市场。下方以 `humanizer` 为例，安装其他插件时，把 `humanizer` 换成清单中的插件名。
+市场只需添加一次。安装其他插件时，将 `humanizer` 换成对应的插件名。
 
 ### Codex
 
@@ -44,9 +44,7 @@ codex plugin add humanizer@agent-forge
 
 ## 外部依赖
 
-如需系统级 CLI，请单独安装。各插件的中文指南列出了依赖、认证、首次配置、验证和更新步骤。
-
-市场已注册 Skills 和 MCP。按上游指南安装时，跳过复制 Skills 和注册 MCP 的步骤。
+按插件指南安装所需的 CLI 并完成授权。市场已提供的技能和 MCP 无需重复安装。
 
 不要把 API Key、Token 或其他凭据写入市场清单或仓库。
 
@@ -54,14 +52,14 @@ codex plugin add humanizer@agent-forge
 
 ### Codex
 
-以更新 Obsidian 为例。通过 Git 添加的市场需先刷新，再安装插件。本地市场只需执行第二条命令。
+以 Obsidian 为例。Git 市场执行两条命令。本地市场先更新仓库，再执行第二条。
 
 ```bash
 codex plugin marketplace upgrade agent-forge
 codex plugin add obsidian@agent-forge
 ```
 
-外链插件跟随上游默认分支。已安装的插件不会自动更新，重新安装后要新建 Codex 任务才能加载。
+外链插件跟随上游默认分支。已安装的副本不会自动更新，重装后请新建任务。
 
 ### Claude Code
 
@@ -91,7 +89,7 @@ claude plugin marketplace add ./
 claude plugin install humanizer@agent-forge
 ```
 
-## 正式插件结构
+### 插件目录
 
 自研插件放在 `plugins/<plugin-name>/`，分别提供 Codex 和 Claude Code 的原生 manifest。第三方插件默认直接引用上游仓库。
 
@@ -103,9 +101,8 @@ plugins/<plugin-name>/
 │   └── plugin.json
 ├── .mcp.json                   # 仅 MCP 插件需要；两端都按约定自动加载
 ├── hooks/
-│   └── hooks.json               # 仅需要 hooks 的插件才有；两端共用一份，
+│   └── hooks.json               # 可选，两端共用
 │                                 # 插件根路径变量统一写 ${CLAUDE_PLUGIN_ROOT}
-│                                 # （Codex 为兼容同时接受这个变量名）
 ├── skills/
 │   └── <skill-name>/
 │       ├── SKILL.md
@@ -113,4 +110,21 @@ plugins/<plugin-name>/
 └── README.md                   # 可选；用户指南统一放在 docs/plugins/
 ```
 
-插件目录名必须与两份市场清单中的 `name` 和两份插件 manifest 中的 `name` 一致。
+插件目录名、两份市场清单和两份插件清单中的 `name` 必须一致。
+
+### 第三方更新检查
+
+[Weekly upstream check](.github/workflows/upstream-check.yml) 每周一新加坡时间 09:00 在默认分支运行。要手动检查，请在 GitHub Actions 中选择该工作流，点击 **Run workflow** 并选择默认分支。
+
+- 普通更新只记录提交和版本。检查不会修改代码或升级本机插件。
+- 插件入口缺失、Codex 技能清单与上游不符、受监控的 MCP 文件变化或 npm 主版本变化时，工作流创建或更新一条汇总 Issue。
+- 完整检查通过后自动关闭该 Issue。请求失败或文件树不完整时，工作流报错并保留原 Issue。
+
+本地只读检查需要 Node.js 24.2+、curl 和已登录的 GitHub CLI。在仓库根目录运行以下命令。
+
+```bash
+node scripts/upstream-check.mjs
+node --test
+```
+
+[检查脚本](scripts/upstream-check.mjs) 跟踪 Context7、Postman 的 MCP 文件和 Agent Browser、CodeGraph、Lark、defuddle 的 npm 主版本。确认兼容后再更新脚本中的 `mcpFiles` 或 `cliMajors`。同一主版本内的行为变化仍需人工核对。

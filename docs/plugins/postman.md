@@ -1,61 +1,47 @@
-# Postman 安装与使用
+# Postman
 
-**来源**：[Postman Plugin](https://github.com/postmanlabs/postman-plugin)。
+[Postman](https://github.com/postmanlabs/postman-plugin) 用于管理和测试 API。Codex 加载 20 个技能，直接连接 HTTP MCP，无需 ChatGPT Postman App。Claude Code 使用上游插件自带的技能、MCP 和 hooks。
 
-Codex 从上游 `skills` 目录加载市场清单中的 20 个技能。市场直接注册 HTTP MCP 和内联 hook，无需连接 ChatGPT Postman App。
+## 安装
 
-Claude Code 从上游仓库根目录加载官方插件，使用自带的技能、MCP 和 hooks。
+先[添加市场](../../README.md#安装)，再按客户端选择命令。
 
-- `mcp-testing` 可检查、调试本地或远程 MCP 服务，并为其编写测试。
-- `application-testing` 运行项目已有的 Playwright 端到端测试，捕获网络流量，并对照 Postman Collection 检查请求和响应。
+- Codex 运行 `codex plugin add postman@agent-forge`，然后新建任务。
+- Claude Code 输入 `/plugin install postman@agent-forge`，再执行 `/reload-plugins`。
 
-## 安装与认证
+## 连接 MCP
 
-先按 [README](../../README.md#安装) 添加 `agent-forge` 市场。
+Codex 从技能子目录安装，版本可能显示为 `local`。运行以下命令完成授权并检查连接。
 
 ```bash
-codex plugin add postman@agent-forge
 codex mcp login postman
 codex mcp list
 ```
 
-**Claude Code**
+Claude Code 按提示授权。新建会话后，输入“列出我的 Postman workspaces”验证连接。
 
-```text
-/plugin install postman@agent-forge
-```
+默认端点为 `https://mcp.postman.com/mcp`。服务名带命名空间时，请用完整名称。其他区域的端点和认证方式见上游说明。
 
-按提示完成 MCP 授权。新建会话，输入“列出我的 Postman workspaces”验证连接。
+## 选择技能
 
-服务名为 `postman`，端点为 `https://mcp.postman.com/mcp`。如果客户端显示的服务名带命名空间，请使用完整名称。其他区域的端点和认证方式请查阅上游说明。
+- 综合 API 任务用 `postman:api-engineer`。
+- 测试本地或远程 MCP 服务用 `mcp-testing`。
+- 用 `application-testing` 运行已有的 Playwright 测试，捕获流量并对照 Collection 检查请求和响应。
 
-## 启动 hook
+Codex 的 SessionStart hook 只执行 `echo`，在会话启动、清空或压缩时提示如何选技能。首次使用或 hook 变更后，在 Codex CLI 的 `/hooks` 中审核，再新建会话。未受信任的 hook 会被跳过。[官方说明](https://developers.openai.com/plugins/build/plugins#bundled-hooks)
 
-Codex 的 SessionStart hook 会在会话启动、清空或压缩时提示如何选择技能。处理综合性 API 工程任务时用 `postman:api-engineer`，具体任务可直接选择对应技能。市场维护的 hook 只执行 `echo`。Claude Code 使用上游 Bash hook。
+Claude Code 使用上游 Bash hook。
 
-首次使用或 hook 变更后，在 Codex CLI 的 `/hooks` 中审核并确认信任，再新建会话。Codex 会跳过未受信任的 hook。[官方说明](https://developers.openai.com/plugins/build/plugins#bundled-hooks)
+## 可选的 Postman CLI
 
-Codex 从技能子目录安装，版本可能显示为 `local`。
+只用 MCP 无需 CLI。运行本地命令时，按 `cli-install` 或[官方指南](https://learning.postman.com/docs/postman-cli/postman-cli-installation/)安装，用 `postman --version` 和 `postman --help` 验证。[API simulation](https://github.com/postmanlabs/postman-plugin/blob/main/skills/api-simulation/SKILL.md) 需要 CLI 1.70.0 或更高版本。
 
-## 按需使用 Postman CLI
+用 `postman login` 登录 CLI，MCP 需单独授权。不要把 API Key 写入仓库。用 `postman init` 初始化或绑定工作区前，先看 [workspaces 指南](https://github.com/postmanlabs/postman-plugin/blob/main/skills/workspaces/SKILL.md)。
 
-使用 MCP 无需安装 CLI。需要在本地运行命令时，按 `cli-install` 技能或 [Postman CLI 安装说明](https://learning.postman.com/docs/postman-cli/postman-cli-installation/)安装，再检查版本和可用命令。
-
-```bash
-postman --version
-postman --help
-```
-
-CLI 最低版本取决于所用技能。例如，[API simulation](https://github.com/postmanlabs/postman-plugin/blob/main/skills/api-simulation/SKILL.md) 要求 CLI 至少为 `1.70.0`。
-
-在临时会话中可用 `postman init` 初始化仓库。初始化或绑定工作区时，参考官方 [`workspaces` 技能](https://github.com/postmanlabs/postman-plugin/blob/main/skills/workspaces/SKILL.md)。
-
-需要登录 CLI 时运行 `postman login`。不要把 API Key 写入仓库或市场清单。MCP 需单独授权。
-
-绑定工作区后，部分 CLI 操作会向 Postman 上报产物或活动。支持 `--report-events=false` 的命令可用它关闭本次上报。该参数不影响 MCP 请求。
+绑定后，部分 CLI 命令会向 Postman 上报产物或活动。支持 `--report-events=false` 的命令可用它关闭本次上报。该参数不影响 MCP 请求。
 
 ## 更新
 
-插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新步骤](../../README.md#更新已安装插件)
+插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新插件](../../README.md#更新已安装插件)
 
-上游增删技能目录时，维护者需更新 Codex 市场清单。Claude Code 的技能和 hooks 随官方插件一起更新。
+上游增删技能时，维护者需同步 Codex 市场清单。
