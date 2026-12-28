@@ -117,7 +117,7 @@ plugins/<plugin-name>/
 [Weekly upstream check](.github/workflows/upstream-check.yml) 每周一新加坡时间 09:00 在默认分支运行。要手动检查，请在 GitHub Actions 中选择该工作流，点击 **Run workflow** 并选择默认分支。
 
 - 普通更新只记录提交和版本。检查不会修改代码或升级本机插件。
-- 插件入口缺失、Codex 技能清单与上游不符、MCP 连接配置变化或 npm 包主版本变化时，工作流创建或更新一条汇总 Issue。
+- 插件入口缺失、Codex 或 Claude Code 显式列出的技能与上游不符、MCP 连接配置变化或 npm 包主版本变化时，工作流创建或更新一条汇总 Issue。
 - 完整检查通过后自动关闭该 Issue。请求失败或文件树不完整时，工作流报错并保留原 Issue。
 
 本地只读检查需要 Node.js 24.2+、curl 和已登录的 GitHub CLI。在仓库根目录运行以下命令。
