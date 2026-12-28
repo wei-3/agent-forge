@@ -66,9 +66,19 @@ export function checkPlugin(codex, claude, files, readConfig) {
   for (const [host, plugin] of [['codex', codex], ['claude', claude]]) {
     const root = plugin.source.path ?? '.';
     if (Array.isArray(plugin.skills)) {
-      for (const skill of plugin.skills) {
-        const file = join(root, skill, 'SKILL.md');
+      const known = new Set(plugin.skills.map(skill => join(root, skill, 'SKILL.md')));
+      for (const file of known) {
         if (!files.has(file)) findings.push(`${host} 缺少 ${file}`);
+      }
+      // Claude paths start at the plugin root. Codex lists start inside its skills subdirectory.
+      const prefix = join(root, host === 'claude' ? 'skills/' : '/');
+      const grouped = plugin.name === 'mattpocock-skills';
+      const pattern = grouped ? /^[^/]+\/[^/]+\/SKILL\.md$/ : /^[^/]+\/SKILL\.md$/;
+      for (const path of paths) {
+        if (!path.startsWith(prefix) || known.has(path)) continue;
+        const relative = path.slice(prefix.length);
+        if (grouped && /^(misc|in-progress)\//.test(relative)) continue;
+        if (pattern.test(relative)) findings.push(`${host === 'claude' ? 'Claude Code' : 'Codex'} 未登记 ${path}`);
       }
     } else if (plugin.skills || plugin.strict === false) {
       const prefix = join(root, plugin.skills ?? 'skills').replace(/\/$/, '') + '/';
@@ -88,19 +98,6 @@ export function checkPlugin(codex, claude, files, readConfig) {
     }
   }
 
-  // Explicit Codex lists track only the published skills in their subdirectory.
-  if (Array.isArray(codex.skills)) {
-    const root = codex.source.path;
-    const known = new Set(codex.skills.map(skill => join(root, skill, 'SKILL.md')));
-    const prefix = join(root, '/');
-    for (const path of paths) {
-      if (!path.startsWith(prefix) || known.has(path)) continue;
-      const relative = path.slice(prefix.length);
-      if (codex.name === 'mattpocock-skills' && /^(misc|in-progress)\//.test(relative)) continue;
-      const pattern = codex.name === 'mattpocock-skills' ? /^[^/]+\/[^/]+\/SKILL\.md$/ : /^[^/]+\/SKILL\.md$/;
-      if (pattern.test(relative)) findings.push(`Codex 未登记 ${path}`);
-    }
-  }
   for (const [path, expected] of Object.entries(mcpFiles[codex.name] ?? {})) {
     if (!files.has(path) || !isDeepStrictEqual(connectionSettings(readConfig(files.get(path))), expected)) {
       findings.push(`请复核 MCP 配置 ${path}`);

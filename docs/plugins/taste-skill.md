@@ -27,4 +27,4 @@
 
 更新后验证技能加载和浏览器检查。跳过上游 `npx skills add` 和 `install.sh`，避免重复安装。
 
-Codex 读取上游清单。Claude Code 使用 `strict: false` 和目录 `./skills/taste-skill`，请勿把技能名 `design-taste-frontend` 当作路径。
+Codex 读取上游清单。Claude Code 使用 `strict: false`，显式加载界面设计目录 `./skills/taste-skill` 和网页文案目录 `./skills/taste-copywriting`。上游增删技能时，需同步 Claude Code 市场清单。

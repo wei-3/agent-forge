@@ -6,6 +6,14 @@ const codex = { name: 'demo', source: { path: './skills' }, skills: ['./old'] };
 const claude = { source: {}, strict: false };
 const files = new Map([['skills/old/SKILL.md', 'a']]);
 
+test('Claude tracks additions and removals only in the plugin skills directory', () => {
+  const plugin = { ...claude, skills: ['./skills/old'] };
+  const tree = new Map([['skills/new/SKILL.md', 'a'], ['skills/new/example/SKILL.md', 'b'],
+    ['other/skills/demo/SKILL.md', 'c']]);
+  assert.deepEqual(checkPlugin({ ...codex, skills: './' }, plugin, tree),
+    ['claude 缺少 skills/old/SKILL.md', 'Claude Code 未登记 skills/new/SKILL.md']);
+});
+
 test('content-only changes do not require a sync', () => {
   assert.deepEqual(checkPlugin(codex, claude, files), []);
   assert.deepEqual(checkPlugin(codex, claude, new Map([['skills/old/SKILL.md', 'b']])), []);

@@ -716,7 +716,7 @@ test('taste-skill uses the upstream Codex manifest and explicit Claude skills', 
   assert.equal(codex.skills, undefined, 'Codex must inherit the upstream manifest skills');
   assert.deepEqual(claude.source, { source: 'github', repo: 'Leonxlnx/taste-skill' });
   assert.equal(claude.strict, false);
-  assert.deepEqual(claude.skills, ['./skills/taste-skill']);
+  assert.deepEqual(claude.skills, ['./skills/taste-skill', './skills/taste-copywriting']);
   for (const plugin of [codex, claude]) {
     assert.equal(plugin.repository, 'https://github.com/Leonxlnx/taste-skill');
     assert.equal(plugin.license, 'MIT');
