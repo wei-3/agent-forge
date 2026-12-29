@@ -68,6 +68,17 @@
       "category": "Developer Tools"
     },
     {
+      "name": "waza",
+      "description": "Skills for planning, code review, debugging, UI design, reading, writing, research, and agent configuration audits.",
+      "source": { "source": "github", "repo": "tw93/Waza" },
+      "strict": false,
+      "author": { "name": "Tw93" },
+      "repository": "https://github.com/tw93/Waza",
+      "homepage": "https://github.com/tw93/Waza",
+      "license": "MIT",
+      "category": "Developer Tools"
+    },
+    {
       "name": "obsidian",
       "description": "Skills for Obsidian Markdown, Bases, Canvas, CLI, Sync and Publish, web extraction, and templates.",
       "source": {
