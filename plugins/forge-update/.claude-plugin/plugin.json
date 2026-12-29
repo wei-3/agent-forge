@@ -1,7 +1,7 @@
 {
   "name": "forge-update",
-  "version": "0.9.0",
-  "description": "Check user-installed Codex plugins across marketplaces and refresh changed content.",
+  "version": "0.9.1",
+  "description": "一次检查多个市场，按需更新已启用的 Codex 插件。",
   "author": {
     "name": "Agent Forge"
   },

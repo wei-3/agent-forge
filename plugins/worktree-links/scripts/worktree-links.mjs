@@ -6,6 +6,7 @@ import {
   lstatSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
   realpathSync,
@@ -32,12 +33,13 @@ const gitEnv = () => Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !ROUTING_ENV.has(name)),
 );
 
-function git(cwd, args) {
+function git(cwd, args, input) {
   const result = spawnSync('git', args, {
     cwd,
     encoding: 'utf8',
     env: gitEnv(),
-    stdio: ['ignore', 'pipe', 'pipe'],
+    input,
+    stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
   });
   if (result.error) throw new AppError('GIT_FAILED', result.error.code ?? result.error.message);
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
@@ -102,17 +104,60 @@ function inspectSource(main, entry) {
   const sourceReal = real(source, 'SOURCE_MISSING');
   if (!within(main.root, sourceReal)) return { code: 'PATH_ESCAPE' };
 
-  const tracked = git(main.root, ['--literal-pathspecs', 'ls-files', '--error-unmatch', '--', entry]);
-  if (tracked.status === 0) return { code: 'TRACKED' };
-  if (tracked.status !== 1) {
-    throw new AppError('GIT_FAILED', tracked.stderr.trim() || 'tracked-path query failed');
+  return { code: 'OK', source: sourceReal };
+}
+
+function pathPrefixes(entry) {
+  const paths = [entry];
+  for (let i = entry.indexOf('/'); i !== -1; i = entry.indexOf('/', i + 1)) {
+    paths.push(entry.slice(0, i));
   }
-  const ignored = git(main.root, ['check-ignore', '--quiet', '--no-index', '--', `./${entry}`]);
-  if (ignored.status === 1) return { code: 'NOT_IGNORED' };
-  if (ignored.status !== 0) {
+  return paths;
+}
+
+function trackedFiles(root, entries, { includeDeleted = false } = {}) {
+  if (!entries.length) return new Set();
+  const ignoreCase = gitValue(root, ['config', '--bool', '--default=false', '--get', 'core.ignorecase']) === 'true';
+  const normalize = name => ignoreCase ? name.toLowerCase() : name;
+  const magic = ignoreCase ? ':(literal,icase)' : ':(literal)';
+  const paths = [...new Set(entries.flatMap(pathPrefixes))].map(name => magic + name);
+  let output = gitValue(root, ['ls-files', '-z', '--', ...paths]);
+  // Staged deletions are absent from the index. Preserve the user's deletion.
+  if (includeDeleted) {
+    output += gitValue(root, ['diff', '--cached', '--no-renames',
+      '--diff-filter=D', '--name-only', '-z', '--', ...paths]);
+  }
+  const tracked = new Set(output.split('\0').filter(Boolean).map(normalize));
+  // A link cannot replace a tracked directory or sit below a tracked file.
+  const occupied = new Set([...tracked].flatMap(pathPrefixes));
+  return new Set(entries.filter(entry => {
+    const path = normalize(entry);
+    return occupied.has(path) || pathPrefixes(path).some(prefix => tracked.has(prefix));
+  }));
+}
+
+function ignoredFiles(root, entries) {
+  if (!entries.length) return new Set();
+  // Prefix literal names so Git does not interpret a leading colon as pathspec magic.
+  const input = entries.map(entry => `./${entry}\0`).join('');
+  const ignored = git(root, ['check-ignore', '--no-index', '--stdin', '-z'], input);
+  if (ignored.status !== 0 && ignored.status !== 1) {
     throw new AppError('GIT_FAILED', ignored.stderr.trim() || 'gitignore query failed');
   }
-  return { code: 'OK', source: sourceReal };
+  return new Set(ignored.stdout.split('\0').filter(Boolean).map(path => path.replace(/^\.\//u, '')));
+}
+
+function inspectSources(main, entries) {
+  const items = entries.map(entry => ({ entry, ...inspectSource(main, entry) }));
+  const files = items.filter(item => item.code === 'OK').map(item => item.entry);
+  const tracked = trackedFiles(main.root, files);
+  const ignored = ignoredFiles(main.root, files);
+  for (const item of items) {
+    if (item.code !== 'OK') continue;
+    if (tracked.has(item.entry)) item.code = 'TRACKED';
+    else if (!ignored.has(item.entry)) item.code = 'NOT_IGNORED';
+  }
+  return items;
 }
 
 function readManifest(context, missingIsEmpty = false) {
@@ -213,29 +258,45 @@ const report = (code, entry, detail = '') => process.stderr.write(
   `worktree-links: ${code}${entry ? ` ${entry}` : ''}${detail ? ` ${detail}` : ''}\n`,
 );
 
-function fixOne(target, { hook = false } = {}) {
-  const context = repo(target);
+function inspectLinks(context, { main, entries }) {
+  const tracked = trackedFiles(context.root, entries.filter(validPath), { includeDeleted: true });
+  const items = inspectSources(main, entries.filter(entry => !tracked.has(entry)));
+  const destinations = [];
+  for (const item of items) {
+    if (item.code !== 'OK') continue;
+    try {
+      item.state = safeDestinationState(context.root, item.entry, item.source);
+      if (item.state !== 'DIVERGED') destinations.push(item);
+    } catch (error) {
+      item.code = error.code === 'PATH_ESCAPE' ? 'PATH_ESCAPE' : 'CHECK_FAILED';
+      item.detail = error.message;
+    }
+  }
+  const ignored = ignoredFiles(context.root, destinations.map(item => item.entry));
+  for (const item of destinations) {
+    item.unignored = !ignored.has(item.entry);
+  }
+  return items;
+}
+
+function fixOne(context, { hook = false } = {}) {
   if (context.isMain) return 0;
   const configured = readManifest(context, hook);
   if (configured === null) return 0;
   let issues = 0;
 
-  for (const entry of configured.entries) {
-    const source = inspectSource(configured.main, entry);
-    if (source.code !== 'OK') {
-      report(source.code, entry);
+  for (const { entry, source, code, state, detail, unignored } of inspectLinks(context, configured)) {
+    if (code !== 'OK') {
+      report(code, entry, detail);
       issues += 1;
       continue;
+    }
+    if (unignored) {
+      report('UNIGNORED', entry);
+      issues += 1;
+      if (state === 'MISSING') continue;
     }
     const destination = join(context.root, entry);
-    let state;
-    try {
-      state = safeDestinationState(context.root, entry, source.source);
-    } catch (error) {
-      report(error.code === 'PATH_ESCAPE' ? 'PATH_ESCAPE' : 'LINK_FAILED', entry, error.message);
-      issues += 1;
-      continue;
-    }
     if (state === 'OK') continue;
     if (state !== 'MISSING') {
       report(state, entry);
@@ -252,7 +313,7 @@ function fixOne(target, { hook = false } = {}) {
           throw new AppError('PATH_ESCAPE', `${parent} escapes ${context.root}`);
         }
         const name = basename(destination);
-        symlinkSync(source.source, name);
+        symlinkSync(source, name);
         const linkedParent = real('.', 'PATH_ESCAPE');
         if (!within(context.root, linkedParent)) {
           unlinkSync(name);
@@ -264,7 +325,7 @@ function fixOne(target, { hook = false } = {}) {
     } catch (error) {
       if (
         error.code === 'EEXIST' &&
-        safeDestinationState(context.root, entry, source.source) === 'OK'
+        safeDestinationState(context.root, entry, source) === 'OK'
       ) continue;
       report(error.code === 'PATH_ESCAPE' ? 'PATH_ESCAPE' : 'LINK_FAILED', entry, error.message);
       issues += 1;
@@ -275,31 +336,30 @@ function fixOne(target, { hook = false } = {}) {
 
 function check(target, { verbose = false } = {}) {
   const context = repo(target);
-  if (context.isMain) return 0;
+  if (context.isMain) {
+    process.stdout.write('当前是主工作区。请指定关联工作树路径，或在关联工作树中运行 check。\n');
+    return 0;
+  }
   const configured = readManifest(context);
   let findings = 0;
-  for (const entry of configured.entries) {
-    const source = inspectSource(configured.main, entry);
-    if (source.code === 'SOURCE_MISSING') {
+  for (const { entry, source, code, state, detail, unignored } of inspectLinks(context, configured)) {
+    if (code === 'SOURCE_MISSING') {
       process.stdout.write(`SOURCE_MISSING ${entry}\n`);
       findings += 1;
       continue;
     }
-    if (source.code !== 'OK') {
-      report(source.code, entry);
+    if (code !== 'OK') {
+      report(code, entry, detail);
       findings += 1;
       continue;
     }
-    let state;
-    try {
-      state = safeDestinationState(context.root, entry, source.source);
-    } catch (error) {
-      report(error.code === 'PATH_ESCAPE' ? 'PATH_ESCAPE' : 'CHECK_FAILED', entry, error.message);
+    if (unignored) {
+      process.stdout.write(`UNIGNORED ${entry}\n`);
       findings += 1;
-      continue;
+      if (state === 'OK' || state === 'MISSING') continue;
     }
     if (state === 'OK' && verbose) {
-      process.stdout.write(`OK ${entry} -> ${source.source}\n`);
+      process.stdout.write(`OK ${entry} -> ${source}\n`);
     } else if (state !== 'OK') {
       process.stdout.write(`${state} ${entry}\n`);
       findings += 1;
@@ -311,11 +371,17 @@ function check(target, { verbose = false } = {}) {
 function init(target, entries) {
   const context = repo(target);
   if (!context.isMain) throw new AppError('MAIN_ONLY', 'init must run in the main worktree');
-  const failures = entries
-    .map((entry) => [inspectSource(context, entry).code, entry])
-    .filter(([code]) => code !== 'OK');
+  if (!entries.length) {
+    const files = readdirSync(context.root, { withFileTypes: true })
+      .filter(file => file.isFile()).map(file => file.name).sort();
+    const candidates = inspectSources(context, files).filter(item => item.code === 'OK');
+    for (const { entry } of candidates) process.stdout.write(entry + '\n');
+    if (!candidates.length) process.stdout.write('主工作区根目录没有可共享的文件。\n');
+    return 0;
+  }
+  const failures = inspectSources(context, entries).filter(item => item.code !== 'OK');
   if (failures.length > 0) {
-    for (const [code, entry] of failures) report(code, entry);
+    for (const { code, entry } of failures) report(code, entry);
     return 1;
   }
   writeManifest(context, entries);
@@ -345,7 +411,7 @@ function fixAll(target) {
       issues = 1;
       continue;
     }
-    if (!candidate.isMain && fixOne(candidate.root) !== 0) issues = 1;
+    if (!candidate.isMain && fixOne(candidate) !== 0) issues = 1;
   }
   return issues === 0 ? 0 : 1;
 }
@@ -357,31 +423,33 @@ function payloadTarget() {
   } catch {
     payload = {};
   }
-  return typeof payload.cwd === 'string' ? payload.cwd : process.cwd();
+  return typeof payload?.cwd === 'string' && payload.cwd ? payload.cwd : null;
 }
 
 function usage() {
   process.stderr.write(
-    'worktree-links: USAGE worktree-links.mjs init <file...> | fix [target] | fixall [target] | check [--verbose] [target]\n',
+    'worktree-links: USAGE worktree-links.mjs init [file...] | fix [target] | fixall [target] | check [--verbose] [target]\n',
   );
   return 2;
 }
 
 const [command, ...args] = process.argv.slice(2);
-const hook = command === undefined;
+const hookTarget = command === undefined ? payloadTarget() : null;
 
 try {
-  if (hook) {
+  if (hookTarget) {
     try {
-      process.exitCode = fixOne(payloadTarget(), { hook: true });
+      process.exitCode = fixOne(repo(hookTarget), { hook: true });
     } catch (error) {
       if (error.code === 'NOT_REPO' || error.code === 'NOT_CONFIGURED') process.exitCode = 0;
       else throw error;
     }
+  } else if (command === undefined) {
+    process.exitCode = check(process.cwd());
   } else if (command === 'init') {
-    process.exitCode = args.length === 0 ? usage() : init(process.cwd(), args);
+    process.exitCode = init(process.cwd(), args);
   } else if (command === 'fix' && args.length <= 1) {
-    process.exitCode = fixOne(args[0] ?? process.cwd());
+    process.exitCode = fixOne(repo(args[0] ?? process.cwd()));
   } else if (command === 'fixall' && args.length <= 1) {
     process.exitCode = fixAll(args[0] ?? process.cwd());
   } else if (command === 'check') {

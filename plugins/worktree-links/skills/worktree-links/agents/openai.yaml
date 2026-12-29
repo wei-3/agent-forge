@@ -1,4 +1,4 @@
 interface:
   display_name: "Worktree Links"
-  short_description: "Share ignored local files across git worktrees"
-  default_prompt: "Use $worktree-links to configure, repair, or check this repository's worktree symlinks."
+  short_description: "在多个 Git 工作树之间共享被 Git 忽略的本地文件。"
+  default_prompt: "用 $worktree-links 配置、检查或补建当前仓库的工作树软链接。"

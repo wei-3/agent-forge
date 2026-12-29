@@ -1,7 +1,7 @@
 {
   "name": "worktree-links",
-  "version": "0.1.0",
-  "description": "Keeps selected gitignored local files linked from a repository's main worktree into its linked worktrees.",
+  "version": "0.2.0",
+  "description": "通过软链接，让多个 Git 工作树共享主工作区中被 Git 忽略的指定文件。",
   "author": {
     "name": "Agent Forge"
   },
@@ -12,11 +12,11 @@
   "interface": {
     "websiteURL": "https://github.com/wei-3/agent-forge/tree/main/plugins/worktree-links",
     "displayName": "Worktree Links",
-    "shortDescription": "Share local files across git worktrees.",
-    "longDescription": "Configures a repository-local allowlist of ignored ordinary files and safely creates absolute symlinks in linked worktrees.",
+    "shortDescription": "让多个 Git 工作树共用同一份本地文件。",
+    "longDescription": "选择要共享的本地文件。在关联工作树中启动或恢复会话时，插件只为两边都被 Git 忽略且未跟踪的文件补建软链接，不会覆盖已有文件或链接。",
     "developerName": "Agent Forge",
     "category": "Developer Tools",
     "capabilities": ["Read", "Write"],
-    "defaultPrompt": "Set up or repair worktree links for this repository."
+    "defaultPrompt": "帮我在当前仓库配置共享文件，或补齐关联工作树中缺失的软链接。"
   }
 }

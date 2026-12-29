@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "worktree-links",
-  "version": "0.1.0",
-  "description": "Keeps selected gitignored local files linked from a repository's main worktree into its linked worktrees.",
+  "version": "0.2.0",
+  "description": "通过软链接，让多个 Git 工作树共享主工作区中被 Git 忽略的指定文件。",
   "author": {
     "name": "Agent Forge"
   },
