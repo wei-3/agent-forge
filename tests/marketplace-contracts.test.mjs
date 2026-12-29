@@ -664,7 +664,7 @@ test('marketplace plugins satisfy the repository contract', () => {
   assert.match(readme, /codex plugin marketplace add wei-3\/agent-forge/u);
   assert.match(readme, /codex plugin add humanizer@agent-forge/u);
   assert.doesNotMatch(readme, /全部装齐/u);
-  assert.match(readme, /^## 本地开发$/mu);
+  assert.doesNotMatch(readme, /^#{1,6} (?:本地开发|插件目录)$/mu);
   assert.match(readme, /^\| 插件 \| 何时用 \|$/mu);
   assert.doesNotMatch(readme, /^\| 插件 \| 何时用 \| 来源 \|$/mu);
   assert.doesNotMatch(readme, /\| 插件 \| 接入方式 \| 额外要求 \|/u);
