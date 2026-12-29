@@ -4,16 +4,16 @@
 
 ## 安装
 
-先[添加市场](../../README.md#安装)，再按客户端选择命令。
+先[添加市场](../../README.md#安装)，再选择对应的安装方式。
 
-- Codex 运行 `codex plugin add context7@agent-forge`，然后新建任务。
-- Claude Code 输入 `/plugin install context7@agent-forge`，再执行 `/reload-plugins`。
+- **Codex** 在终端运行 `codex plugin add context7@agent-forge`，再新建任务。
+- **Claude Code** 在会话中输入 `/plugin install context7@agent-forge`，再执行 `/reload-plugins`。
 
 ## 授权与验证
 
-首次连接时，按浏览器提示完成 OAuth 授权。Codex 未打开授权页或需要重新登录时，运行 `codex mcp login context7`。用 `codex mcp list` 检查连接。
+首次连接时，按浏览器提示完成 OAuth 授权。如果 Codex 没有打开授权页，或你需要重新登录，请运行 `codex mcp login context7`。授权后，用 `codex mcp list` 检查连接。
 
-市场已注册 MCP，跳过 `npx ctx7 setup --codex` 和 `codex mcp add context7`。
+市场已注册 Context7 的 MCP 服务，无需运行 `npx ctx7 setup --codex` 或 `codex mcp add context7`。
 
 新建会话后试试以下请求。
 

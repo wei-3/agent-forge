@@ -707,6 +707,18 @@ test('local plugin skills satisfy the repository metadata contract', () => {
 
 const CLAUDE_MARKETPLACE_PATH = join(REPO_ROOT, '.claude-plugin/marketplace.json');
 
+function validateSkillList(skills, pattern, required) {
+  assert.ok(Array.isArray(skills));
+  assert.equal(new Set(skills).size, skills.length);
+  for (const skill of skills) assert.match(skill, pattern);
+  for (const skill of required) assert.ok(skills.includes(skill), 'Missing ' + skill);
+}
+
+test('Matt skills follow the two approved directories', () => {
+  const matt = readJson(MARKETPLACE_PATH).plugins.find(p => p.name === 'mattpocock-skills');
+  assert.deepEqual(matt.skills, ['./engineering/', './productivity/']);
+});
+
 test('taste-skill uses the upstream Codex manifest and explicit Claude skills', () => {
   const codex = readJson(MARKETPLACE_PATH).plugins.find(({ name }) => name === 'taste-skill');
   const claude = readJson(CLAUDE_MARKETPLACE_PATH).plugins.find(({ name }) => name === 'taste-skill');
@@ -716,7 +728,8 @@ test('taste-skill uses the upstream Codex manifest and explicit Claude skills', 
   assert.equal(codex.skills, undefined, 'Codex must inherit the upstream manifest skills');
   assert.deepEqual(claude.source, { source: 'github', repo: 'Leonxlnx/taste-skill' });
   assert.equal(claude.strict, false);
-  assert.deepEqual(claude.skills, ['./skills/taste-skill', './skills/taste-copywriting']);
+  validateSkillList(claude.skills, /^\.\/skills\/[a-z0-9]+(?:-[a-z0-9]+)*$/u,
+    ['./skills/taste-skill', './skills/taste-copywriting']);
   for (const plugin of [codex, claude]) {
     assert.equal(plugin.repository, 'https://github.com/Leonxlnx/taste-skill');
     assert.equal(plugin.license, 'MIT');
@@ -733,7 +746,7 @@ test('agent-browser loads upstream skills on both hosts without bundling the CLI
   assert.equal(codex.skills, './skills/');
   assert.deepEqual(claude.source, { source: 'github', repo: 'vercel-labs/agent-browser' });
   assert.equal(claude.strict, false);
-  assert.deepEqual(claude.skills, ['./skills/agent-browser']);
+  validateSkillList(claude.skills, /^\.\/skills\/[a-z0-9]+(?:-[a-z0-9]+)*$/u, ['./skills/agent-browser']);
   for (const plugin of [codex, claude]) {
     assert.equal(plugin.repository, 'https://github.com/vercel-labs/agent-browser');
     assert.equal(plugin.license, 'Apache-2.0');
@@ -766,28 +779,7 @@ test('Postman uses skills-only direct MCP on Codex and native configuration on C
   const codex = readJson(MARKETPLACE_PATH).plugins.find(({ name }) => name === 'postman');
   const claude = readJson(CLAUDE_MARKETPLACE_PATH).plugins.find(({ name }) => name === 'postman');
   assert.deepEqual(codex.source, THIRD_PARTY_PLUGINS.postman.source);
-  assert.deepEqual(codex.skills, [
-    './ai-readiness',
-    './api-discovery',
-    './api-documentation',
-    './api-engineer',
-    './api-mocking',
-    './api-monitoring',
-    './api-simulation',
-    './api-testing',
-    './application-testing',
-    './ci-integration',
-    './cli-install',
-    './collection-schema-v3',
-    './datasets',
-    './flows',
-    './mcp-testing',
-    './performance-testing',
-    './postman-mcp-server',
-    './variables',
-    './webhook-testing',
-    './workspaces',
-  ]);
+  validateSkillList(codex.skills, /^\.\/[a-z0-9]+(?:-[a-z0-9]+)*$/u, ['./api-engineer']);
   assert.equal(codex.apps, undefined);
   assert.deepEqual(codex.mcpServers, {
     postman: { type: 'http', url: 'https://mcp.postman.com/mcp' },

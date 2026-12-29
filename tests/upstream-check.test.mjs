@@ -101,3 +101,33 @@ test('one bot-owned issue is created, updated only on change, then closed', () =
   assert.equal(issueChange([], []), null);
   assert.equal(issueChange([{ ...issue, user: { login: 'someone' } }, { ...issue, pull_request: {} }], []), null);
 });
+
+test('official skill directories track new skills and flag empty or new groups', () => {
+  const plugin = { ...codex, name: 'mattpocock-skills', skills: ['./engineering/', './productivity/'] };
+  const tree = new Map(['engineering/new', 'productivity/new', 'misc/x', 'in-progress/y']
+    .map(dir => [`skills/${dir}/SKILL.md`, 'a']));
+  assert.deepEqual(checkPlugin(plugin, claude, tree), []);
+  tree.delete('skills/productivity/new/SKILL.md');
+  tree.set('skills/design/new/SKILL.md', 'b');
+  const issues = checkPlugin(plugin, claude, tree);
+  assert.equal(issues.length, 2);
+  assert.match(issues.join(), /productivity/);
+  assert.match(issues.join(), /design/);
+});
+
+test('skill patches are limited to reviewed directories and never remove required skills', async () => {
+  const { skillPatch } = await import('../scripts/upstream-check.mjs');
+  const source = JSON.stringify({ plugins: [{ name: 'postman', skills: ['./api-engineer', './old'] }] }, null, 2);
+  const patch = skillPatch('postman', source, ['skills/api-engineer/SKILL.md', 'skills/new/SKILL.md',
+    'skills/new/example/SKILL.md', 'external/example/SKILL.md']);
+  assert.match(patch, /\+ +".\/new"/);
+  assert.match(patch, /- +".\/old"/);
+  assert.doesNotMatch(patch, /example/);
+  assert.equal(skillPatch('postman', source, ['skills/new/SKILL.md']), '');
+  assert.equal(skillPatch('show-me', source, ['skills/new/SKILL.md']), '');
+  assert.equal(skillPatch('postman', source, ['skills/api-engineer/SKILL.md', 'skills/old/SKILL.md']), '');
+  const claudeSource = JSON.stringify({ plugins: [{ name: 'taste-skill',
+    skills: ['./skills/taste-skill', './skills/taste-copywriting'] }] }, null, 2);
+  assert.match(skillPatch('taste-skill', claudeSource, ['skills/taste-skill/SKILL.md',
+    'skills/taste-copywriting/SKILL.md', 'skills/new/SKILL.md']), /\.\/skills\/new/);
+});

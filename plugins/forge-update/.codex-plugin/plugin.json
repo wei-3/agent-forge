@@ -1,0 +1,24 @@
+{
+  "name": "forge-update",
+  "version": "0.9.0",
+  "description": "Check user-installed Codex plugins across marketplaces and refresh changed content.",
+  "author": {
+    "name": "Agent Forge"
+  },
+  "homepage": "https://github.com/wei-3/agent-forge/tree/main/plugins/forge-update",
+  "repository": "https://github.com/wei-3/agent-forge",
+  "skills": "./skills/",
+  "interface": {
+    "websiteURL": "https://github.com/wei-3/agent-forge/tree/main/plugins/forge-update",
+    "displayName": "Forge Update",
+    "shortDescription": "Check Codex plugins for changes.",
+    "longDescription": "Check user-installed Codex plugins across marketplaces and refresh changed content.",
+    "developerName": "Agent Forge",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": "检查已登记的非内置市场，列出有变化的 Codex 插件。"
+  }
+}

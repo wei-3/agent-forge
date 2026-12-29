@@ -153,6 +153,12 @@
       "category": "Productivity"
     },
     {
+      "name": "forge-update",
+      "description": "Check user-installed Codex plugins across marketplaces and refresh changed content.",
+      "source": "./plugins/forge-update",
+      "category": "Developer Tools"
+    },
+    {
       "name": "worktree-links",
       "description": "Keeps selected gitignored local files linked from a repository's main worktree into its linked worktrees.",
       "source": "./plugins/worktree-links",

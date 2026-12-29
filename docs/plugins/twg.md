@@ -4,14 +4,14 @@
 
 ## 安装
 
-先[添加市场](../../README.md#安装)，再按客户端选择命令。
+先[添加市场](../../README.md#安装)，再选择对应的安装方式。
 
-- Codex 运行 `codex plugin add twg@agent-forge`，然后新建任务。
-- Claude Code 输入 `/plugin install twg@agent-forge`，再执行 `/reload-plugins`。
+- **Codex** 在终端运行 `codex plugin add twg@agent-forge`，再新建任务。
+- **Claude Code** 在会话中输入 `/plugin install twg@agent-forge`，再执行 `/reload-plugins`。
 
 ## 安装 CLI 并登录
 
-[官方安装器](https://atlassian.github.io/twg-cli/getting-started/installation/)会校验稳定版。以下命令跳过技能安装，稍后再登录。
+[官方安装器](https://atlassian.github.io/twg-cli/getting-started/installation/)会校验稳定版。下面的命令只安装 CLI，跳过技能安装和登录。
 
 ```bash
 (
@@ -23,7 +23,7 @@
 )
 ```
 
-按安装器提示重新打开终端，检查版本、登录并验证连接。
+按安装器提示重新打开终端，再依次检查版本、登录并验证连接。
 
 ```bash
 twg --version
@@ -31,7 +31,7 @@ twg login
 twg doctor
 ```
 
-要指定站点，用 `twg login --site <site>` 替换登录命令。`twg doctor` 检查版本、认证和连接。
+如果要指定站点，请把上面的 `twg login` 换成 `twg login --site <site>`。最后用 `twg doctor` 检查版本、认证和连接。
 
 ## 更新
 
