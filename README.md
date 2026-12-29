@@ -35,7 +35,6 @@ codex plugin add humanizer@agent-forge
 
 | 插件 | 何时用 |
 | --- | --- |
-| [`codegraph`](docs/plugins/codegraph.md) | 接入第三方 CodeGraph CLI，跨仓库查找引用、追踪调用链 |
 | [`worktree-links`](docs/plugins/worktree-links.md) | 让多个 Git 工作树共享主工作区中被 Git 忽略的文件 |
 | [`forge-update`](docs/plugins/forge-update.md) | 一次检查多个市场，只更新已启用且内容有变化的 Codex 插件 |
 
@@ -43,6 +42,7 @@ codex plugin add humanizer@agent-forge
 
 | 插件 | 何时用 |
 | --- | --- |
+| [`codegraph`](docs/plugins/codegraph.md) | 用 CodeGraph CLI 跨仓库查找引用、追踪调用链（由 Agent Forge 提供适配） |
 | [`taste-skill`](docs/plugins/taste-skill.md) | 设计或改版网站、落地页和仪表盘，用浏览器检查布局 |
 | [`agent-browser`](docs/plugins/agent-browser.md) | 自动完成网页测试、表单填写、截图和数据提取 |
 | [`mattpocock-skills`](docs/plugins/mattpocock-skills.md) | 规划开发任务、实践 TDD、调试代码、梳理领域模型和评审代码 |
