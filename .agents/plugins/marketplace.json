@@ -96,35 +96,7 @@
       },
       "repository": "https://github.com/mattpocock/skills",
       "homepage": "https://www.aihero.dev/s/skills-newsletter",
-      "skills": [
-        "./engineering/ask-matt",
-        "./engineering/diagnosing-bugs",
-        "./engineering/grill-with-docs",
-        "./engineering/triage",
-        "./engineering/improve-codebase-architecture",
-        "./engineering/setup-matt-pocock-skills",
-        "./engineering/tdd",
-        "./engineering/to-spec",
-        "./engineering/to-tickets",
-        "./engineering/wayfinder",
-        "./engineering/implement",
-        "./engineering/implement-spec",
-        "./engineering/prototype",
-        "./engineering/research",
-        "./engineering/domain-modeling",
-        "./engineering/codebase-design",
-        "./engineering/code-review",
-        "./engineering/pr",
-        "./engineering/retro",
-        "./engineering/wizard",
-        "./productivity/grill-me",
-        "./productivity/grilling",
-        "./productivity/handoff",
-        "./productivity/teach",
-        "./productivity/to-questionnaire",
-        "./productivity/wait-what",
-        "./productivity/writing-for-agents"
-      ],
+      "skills": ["./engineering/", "./productivity/"],
       "license": "MIT",
       "policy": {
         "installation": "AVAILABLE",
@@ -324,6 +296,12 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Productivity"
+    },
+    {
+      "name": "forge-update",
+      "source": { "source": "local", "path": "./plugins/forge-update" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
     },
     {
       "name": "worktree-links",

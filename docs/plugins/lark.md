@@ -1,13 +1,13 @@
 # Lark / 飞书安装与使用
 
-[Lark / 飞书安装与使用](https://github.com/larksuite/cli) 通过 `lark-cli` 操作飞书或国际版 Lark。首次使用需配置应用并授权。
+用 [Lark CLI](https://github.com/larksuite/cli) 操作飞书或国际版 Lark。首次使用时，需要配置应用并完成授权。
 
 ## 安装
 
-先[添加市场](../../README.md#安装)，再按客户端选择命令。
+先[添加市场](../../README.md#安装)，再选择对应的安装方式。
 
-- Codex 运行 `codex plugin add lark@agent-forge`，然后新建任务。
-- Claude Code 输入 `/plugin install lark@agent-forge`，再执行 `/reload-plugins`。
+- **Codex** 在终端运行 `codex plugin add lark@agent-forge`，再新建任务。
+- **Claude Code** 在会话中输入 `/plugin install lark@agent-forge`，再执行 `/reload-plugins`。
 
 ## 安装 CLI
 
@@ -18,7 +18,7 @@ lark-cli --version
 
 ## 配置与授权
 
-飞书使用 `feishu`，国际版改为 `lark`。请本人在浏览器中完成配置和登录。
+以下命令适用于飞书。使用国际版 Lark 时，将 `feishu` 换成 `lark`。请本人在浏览器中完成配置和登录。
 
 ```bash
 lark-cli config init --new --brand feishu
@@ -34,9 +34,9 @@ lark-cli auth status --verify
 
 插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新插件](../../README.md#更新已安装插件)
 
-用 `npm view @larksuite/cli@latest version` 查看版本，核对[变更日志](https://github.com/larksuite/cli/blob/main/CHANGELOG.md)后重跑 npm 安装命令。跳过 `npx @larksuite/cli install`、`lark-cli update` 和 `npx skills add larksuite/cli -y -g`，避免重复安装技能。
+先用 `npm view @larksuite/cli@latest version` 查看最新版本，核对[变更日志](https://github.com/larksuite/cli/blob/main/CHANGELOG.md)后，再运行上面的 npm 安装命令。为避免重复安装技能，请跳过 `npx @larksuite/cli install`、`lark-cli update` 和 `npx skills add larksuite/cli -y -g`。
 
-升级前检查现有脚本。
+升级前，检查现有脚本是否受以下变化影响。
 
 - 1.0.98 起，`base +record-list` 和 `base +record-search` 默认输出 NDJSON。需要 JSON 时加 `--format json`。
 - 1.0.94 移除了日历事件的 `app_link`，请改用分享链接。

@@ -4,20 +4,20 @@
 
 ## 安装
 
-先[添加市场](../../README.md#安装)，再按客户端选择命令。
+先[添加市场](../../README.md#安装)，再选择对应的安装方式。
 
-- Codex 运行 `codex plugin add mattpocock-skills@agent-forge`，然后新建任务。
-- Claude Code 输入 `/plugin install mattpocock-skills@agent-forge`，再执行 `/reload-plugins`。
+- **Codex** 在终端运行 `codex plugin add mattpocock-skills@agent-forge`，再新建任务。
+- **Claude Code** 在会话中输入 `/plugin install mattpocock-skills@agent-forge`，再执行 `/reload-plugins`。
 
-Codex 加载 27 个正式技能，排除 `misc` 和 `in-progress`。版本可能显示为 `local`。Claude Code 使用上游清单。
+Codex 只加载 `engineering/` 和 `productivity/` 下的技能，跳过 `misc` 和 `in-progress`。版本号可能显示为 `local`。Claude Code 按上游清单加载技能。
 
 ## 配置项目
 
-每个仓库首次使用时，在 Codex 中输入以下请求。
+首次在某个仓库使用时，向 Codex 发送以下请求。
 
 > 用 `mattpocock-skills:setup-matt-pocock-skills` 配置当前仓库。
 
-按向导选择问题跟踪工具、标签和领域文档。使用 GitHub 或 GitLab 时，分别安装并登录 `gh` 或 `glab`。使用本地 Markdown 无需额外工具。
+按向导选择问题跟踪工具、标签和领域文档。使用 GitHub 时安装并登录 `gh`，使用 GitLab 时安装并登录 `glab`。用本地 Markdown 记录问题则无需额外工具。
 
 写入 `AGENTS.md`、`CLAUDE.md` 或 `docs/agents/` 前，请先审阅改动。
 
@@ -25,4 +25,4 @@ Codex 加载 27 个正式技能，排除 `misc` 和 `in-progress`。版本可能
 
 插件源码不固定 SHA；重新安装时从上游默认分支取得最新提交。[更新插件](../../README.md#更新已安装插件)
 
-上游增删正式技能时，维护者需同步更新 Codex 市场清单。
+`engineering/` 或 `productivity/` 内增删技能后，重装插件即可生效。上游新增技能分组或现有目录变空时，周检会提醒维护者复核。
