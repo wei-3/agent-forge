@@ -212,6 +212,139 @@ test('init accepts a filename that starts with two dots but does not traverse', 
   assert.equal(result.status, 0, result.stderr);
 });
 
+test('init without files previews ignored root files without changing configuration', (t) => {
+  const { main } = fixture(t, { files: ['notes.local', 'two words.local', 'plain.txt', 'private/sub.local'] });
+  init(main, 'notes.local');
+  mkdirSync(join(main, 'folder.local'));
+  symlinkSync(join(main, 'notes.local'), join(main, 'link.local'));
+  writeFileSync(join(main, '.gitignore'), '*.local\ntracked.txt\n');
+  const config = join(main, '.git/config');
+  const before = readFileSync(config, 'utf8');
+  const result = run(main, ['init']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'notes.local\ntwo words.local\n');
+  assert.equal(readFileSync(config, 'utf8'), before);
+});
+
+test('manual invocation without arguments is read-only and main check explains its scope', (t) => {
+  const { main, linked: [target] } = fixture(t);
+  init(main, 'notes.local');
+  const result = run(target);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /MISSING notes\.local/);
+  assert.ok(!existsSync(join(target, 'notes.local')));
+  const info = run(main, ['check']);
+  assert.equal(info.status, 0);
+  assert.match(info.stdout, /主工作区/);
+});
+
+test('target-tracked files belong to Git even when missing on disk', (t) => {
+  const { main, linked: [target] } = fixture(t);
+  init(main, 'notes.local');
+  const file = join(target, 'notes.local');
+  writeFileSync(file, 'branch copy');
+  git(target, 'add', '-f', 'notes.local');
+  git(target, 'commit', '-m', 'track on target only');
+  assert.equal(run(target, ['check']).status, 0);
+  rmSync(file);
+  for (const args of [['fix'], ['fixall'], [], ['check']]) {
+    const result = run(target, args, { input: JSON.stringify({ cwd: target }) });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(git(target, 'status', '--short'), 'D notes.local');
+    assert.ok(!existsSync(file));
+  }
+  git(target, 'add', '-u', '--', 'notes.local');
+  assert.equal(run(target, ['fix']).status, 0);
+  assert.ok(!existsSync(file), 'a staged deletion must stay deleted');
+});
+
+test('case-insensitive worktrees preserve branch files deleted under a different spelling', (t) => {
+  const { main, linked: [target] } = fixture(t);
+  git(main, 'config', 'core.ignoreCase', 'true');
+  init(main, 'notes.local');
+  const file = join(target, 'NOTES.local');
+  writeFileSync(file, 'tracked');
+  git(target, 'add', '-f', 'NOTES.local');
+  git(target, 'commit', '-m', 'track upper-case name');
+  rmSync(file);
+  for (const staged of [false, true]) {
+    if (staged) git(target, 'add', '-u');
+    const result = run(target, [], { input: JSON.stringify({ cwd: target }) });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(!existsSync(join(target, 'notes.local')));
+  }
+});
+
+test('tracked parents and children block links but siblings do not', (t) => {
+  const files = ['notes.local', 'private/file.local', 'shared/ok.local'];
+  const { main, linked: [target] } = fixture(t, { files });
+  init(main, ...files);
+  mkdirSync(join(target, 'notes.local'));
+  mkdirSync(join(target, 'shared'));
+  for (const name of ['notes.local/child', 'private', 'shared/tracked']) {
+    writeFileSync(join(target, name), 'tracked');
+  }
+  git(target, 'add', '-f', 'notes.local/child', 'private', 'shared/tracked');
+  git(target, 'commit', '-m', 'different layout');
+  rmSync(join(target, 'notes.local'), { recursive: true });
+  rmSync(join(target, 'private'));
+  for (const staged of [false, true]) {
+    if (staged) git(target, 'add', '-u');
+    const result = run(target, ['fix']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(!existsSync(join(target, 'notes.local')));
+    assert.ok(!existsSync(join(target, 'private')));
+    assert.equal(readlinkSync(join(target, 'shared/ok.local')), join(main, 'shared/ok.local'));
+  }
+});
+
+test('unignored links retain their dangling and mistarget diagnostics', (t) => {
+  const { main, linked: [target] } = fixture(t, { files: ['a.local', 'b.local'] });
+  init(main, 'a.local', 'b.local');
+  writeFileSync(join(target, '.gitignore'), '');
+  symlinkSync(join(main, 'gone'), join(target, 'a.local'));
+  symlinkSync(join(main, 'a.local'), join(target, 'b.local'));
+  for (const command of ['check', 'fix']) {
+    const result = run(target, [command]);
+    assert.equal(result.status, 1);
+    const output = result.stdout + result.stderr;
+    for (const issue of ['DANGLING a.local', 'MISTARGET b.local', 'UNIGNORED a.local', 'UNIGNORED b.local']) {
+      assert.ok(output.includes(issue), output);
+    }
+  }
+});
+
+test('batch checks respect literal names and per-file ignore exceptions', (t) => {
+  const files = [':(top)notes.local', 'two words.local', 'private/foo', 'other.local'];
+  const { main, linked: [target] } = fixture(t, { files });
+  init(main, ...files);
+  writeFileSync(join(target, '.gitignore'), '*.local\nprivate/\n!other.local\n');
+  const result = run(target, ['fix']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /UNIGNORED other\.local/);
+  assert.ok(!existsSync(join(target, 'other.local')));
+  for (const file of files.slice(0, 3)) assert.equal(readlinkSync(join(target, file)), join(main, file));
+});
+
+test('unignored destinations are blocked without preventing safe links in other worktrees', (t) => {
+  const { main, linked: [target, other] } = fixture(t, { worktrees: 2 });
+  init(main, 'notes.local');
+  writeFileSync(join(target, '.gitignore'), '');
+  const file = join(target, 'notes.local');
+  for (const args of [['fix'], [], ['fixall'], ['check']]) {
+    const result = run(target, args, { input: JSON.stringify({ cwd: target }) });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout + result.stderr, /UNIGNORED notes\.local/);
+    assert.ok(!existsSync(file));
+  }
+  assert.equal(readlinkSync(join(other, 'notes.local')), join(main, 'notes.local'));
+  symlinkSync(join(main, 'notes.local'), file);
+  const existing = run(target, ['check']);
+  assert.equal(existing.status, 1);
+  assert.match(existing.stdout, /UNIGNORED notes\.local/);
+  assert.equal(readlinkSync(file), join(main, 'notes.local'));
+});
+
 test('fix never overwrites an occupied destination', (t) => {
   const { main, linked: [target] } = fixture(t);
   init(main, 'notes.local');
@@ -552,7 +685,7 @@ test('init refuses to write while another init holds the repository lock', (t) =
 
 test('CLI usage errors exit 2', (t) => {
   const { main } = fixture(t);
-  for (const args of [['init'], ['fix', main, 'extra'], ['unknown']]) {
+  for (const args of [['fix', main, 'extra'], ['unknown']]) {
     const result = run(main, args);
     assert.equal(result.status, 2, `${args.join(' ')}: ${result.stderr}`);
     assert.match(result.stderr, /USAGE/u);

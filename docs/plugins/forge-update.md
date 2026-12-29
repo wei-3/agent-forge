@@ -1,6 +1,8 @@
-# Forge Update
+# Codex Plugin Updater
 
-Forge Update 用于检查和更新 Codex 插件，由 [Agent Forge](https://github.com/wei-3/agent-forge) 提供。需要 Node.js 24.2+、Git 和支持 `codex plugin list --json` 的 Codex CLI。
+Codex Plugin Updater 可以一次检查多个市场，列出已启用且内容有变化的 Codex 插件。你可以只看结果，也可以选中要更新的插件，确认后再安装。
+
+在 [Agent Forge](https://github.com/wei-3/agent-forge) 的插件列表中搜索 `Codex Plugin Updater`，命令行安装时使用 `forge-update`。运行此插件需要 Node.js 24.2+、Git 和支持 `codex plugin list --json` 的 Codex CLI。
 
 先[添加市场](../../README.md#安装)。在终端运行 `codex plugin add forge-update@agent-forge`，再新建 Codex 任务。也可以在 Claude Code 中输入 `/plugin install forge-update@agent-forge`。无论从哪个客户端调用，更新的都是本机 Codex 插件。
 

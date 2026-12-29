@@ -165,13 +165,13 @@
     },
     {
       "name": "forge-update",
-      "description": "Check user-installed Codex plugins across marketplaces and refresh changed content.",
+      "description": "一次检查多个市场，按需更新已启用的 Codex 插件。",
       "source": "./plugins/forge-update",
       "category": "Developer Tools"
     },
     {
       "name": "worktree-links",
-      "description": "Keeps selected gitignored local files linked from a repository's main worktree into its linked worktrees.",
+      "description": "通过软链接，让多个 Git 工作树共享主工作区中被 Git 忽略的指定文件。",
       "source": "./plugins/worktree-links",
       "category": "Developer Tools"
     }

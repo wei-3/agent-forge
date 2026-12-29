@@ -40,7 +40,7 @@ codex plugin add humanizer@agent-forge
 | 插件 | 何时用 |
 | --- | --- |
 | [`worktree-links`](docs/plugins/worktree-links.md) | 让多个 Git 工作树共享主工作区中被 Git 忽略的文件 |
-| [`forge-update`](docs/plugins/forge-update.md) | 一次检查多个市场，只更新已启用且内容有变化的 Codex 插件 |
+| [`forge-update`](docs/plugins/forge-update.md) | 一次检查多个市场，选择要更新的 Codex 插件 |
 
 ### 第三方插件
 
@@ -75,7 +75,7 @@ codex plugin add humanizer@agent-forge
 
 首次使用时，在终端运行 `codex plugin add forge-update@agent-forge`。新建 Codex 任务，输入「用 forge-update 检查并更新 Codex 插件」。
 
-[Forge Update](docs/plugins/forge-update.md) 默认只检查已登记的非内置市场。如需检查仅出现在全局插件列表中的市场，请在请求中加上「包括隐式市场」。从检查结果中选出要更新的插件，确认后即可安装。内容没有变化的插件会自动跳过。
+[Codex Plugin Updater](docs/plugins/forge-update.md) 默认检查已登记的非内置市场，列出已启用且内容有变化的插件。选好要更新的插件，确认后再安装。如需检查仅出现在全局插件列表中的市场，请在请求中加上「包括隐式市场」。
 
 **手动更新单个插件**
 
