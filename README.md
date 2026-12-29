@@ -34,6 +34,7 @@ codex plugin add humanizer@agent-forge
 | [`taste-skill`](docs/plugins/taste-skill.md) | 设计或改版网站、落地页和仪表盘，用浏览器检查布局 |
 | [`agent-browser`](docs/plugins/agent-browser.md) | 自动操作浏览器，测试网页、填写表单、截图或提取数据 |
 | [`mattpocock-skills`](docs/plugins/mattpocock-skills.md) | 规划开发任务、实践 TDD、调试代码、梳理领域模型和评审代码 |
+| [`waza`](docs/plugins/waza.md) | 规划方案、评审代码、排查故障、设计界面、调研资料、润色文章和检查代理配置 |
 | [`obsidian`](docs/plugins/obsidian.md) | 编辑 Obsidian Markdown、Bases 和 Canvas 文件，提取网页正文 |
 | [`twg`](docs/plugins/twg.md) | 查询或操作 Jira、Confluence 等 Atlassian 产品中的数据 |
 | [`context7`](docs/plugins/context7.md) | 按库版本查文档和代码示例 |

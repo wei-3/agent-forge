@@ -79,6 +79,15 @@ const THIRD_PARTY_PLUGINS = {
     authentication: 'ON_INSTALL',
     category: 'Developer Tools',
   },
+  waza: {
+    source: {
+      source: 'git-subdir',
+      url: 'https://github.com/tw93/Waza.git',
+      path: './plugins/waza',
+    },
+    authentication: 'ON_INSTALL',
+    category: 'Developer Tools',
+  },
   obsidian: {
     source: {
       source: 'git-subdir',
@@ -717,6 +726,19 @@ function validateSkillList(skills, pattern, required) {
 test('Matt skills follow the two approved directories', () => {
   const matt = readJson(MARKETPLACE_PATH).plugins.find(p => p.name === 'mattpocock-skills');
   assert.deepEqual(matt.skills, ['./engineering/', './productivity/']);
+});
+
+test('Waza loads the upstream Codex package and the root Claude skills', () => {
+  const codex = readJson(MARKETPLACE_PATH).plugins.find(p => p.name === 'waza');
+  const claude = readJson(CLAUDE_MARKETPLACE_PATH).plugins.find(p => p.name === 'waza');
+  assert.ok(codex && claude, 'Waza must be available on both hosts');
+  assert.deepEqual(claude.source, { source: 'github', repo: 'tw93/Waza' });
+  assert.equal(claude.strict, false);
+  for (const plugin of [codex, claude]) {
+    assert.equal(plugin.skills, undefined);
+    assert.equal(plugin.repository, 'https://github.com/tw93/Waza');
+    assert.equal(plugin.license, 'MIT');
+  }
 });
 
 test('taste-skill uses the upstream Codex manifest and explicit Claude skills', () => {
