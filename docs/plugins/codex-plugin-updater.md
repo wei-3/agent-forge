@@ -1,14 +1,19 @@
 # Codex Plugin Updater
 
-Codex Plugin Updater 可以一次检查多个市场，列出已启用且内容有变化的 Codex 插件。你可以只看结果，也可以选中要更新的插件，确认后再安装。
+Codex Plugin Updater 会检查多个市场中已启用的 Codex 插件。你可以只查看有哪些插件发生了变化，也可以选出要更新的插件，确认后再安装。
 
-在 [Agent Forge](https://github.com/wei-3/agent-forge) 的插件列表中搜索 `Codex Plugin Updater`，命令行安装时使用 `forge-update`。运行此插件需要 Node.js 24.2+、Git 和支持 `codex plugin list --json` 的 Codex CLI。
+在 [Agent Forge](https://github.com/wei-3/agent-forge) 中搜索 `Codex Plugin Updater`。命令行安装时使用插件 ID `codex-plugin-updater`。如果安装过旧版 `forge-update`，请用新 ID 重新安装。
 
-先[添加市场](../../README.md#安装)。在终端运行 `codex plugin add forge-update@agent-forge`，再新建 Codex 任务。也可以在 Claude Code 中输入 `/plugin install forge-update@agent-forge`。无论从哪个客户端调用，更新的都是本机 Codex 插件。
+运行此插件需要 Node.js 24.2+、Git 和支持 `codex plugin list --json --available` 的 Codex CLI。先[添加市场](../../README.md#安装)，再按客户端安装。
+
+- 使用 Codex 时，在终端运行 `codex plugin add codex-plugin-updater@agent-forge`，然后新建任务。
+- 使用 Claude Code 时，在会话中输入 `/plugin install codex-plugin-updater@agent-forge`。
+
+两个客户端都只更新本机的 Codex 插件。
 
 ## 使用
 
-- “用 forge-update 检查 Codex 插件，只列出变化。”
+- “用 codex-plugin-updater 检查 Codex 插件，只列出变化。”
 - “检查 Codex 插件，包括隐式市场，只列出变化。”
 - “更新 Agent Forge 的 humanizer 和 obsidian。”
 - “更新 Agent Forge 已启用的 Codex 插件，跳过 postman。”
@@ -42,7 +47,7 @@ Codex Plugin Updater 可以一次检查多个市场，列出已启用且内容�
 
 脚本不再解析正文来推断文件用途。技能、脚本、hooks、测试资料和子目录中的文档都参与比对。只改根目录的 `README.md` 不会触发更新，即使技能引用了它。
 
-预览不会修改已安装的插件或市场配置。候选摘要保存在 `$CODEX_HOME/cache/forge-update/`，未设置 `CODEX_HOME` 时使用 `~/.codex/cache/forge-update/`。每个插件使用一个固定文件。摘要算法版本计入缓存键，规则变化后会重新计算，旧版目录原样保留。命中缓存时，脚本仍会核对本机文件。
+预览不会修改已安装的插件或市场配置。候选摘要保存在 `$CODEX_HOME/cache/codex-plugin-updater/`，未设置 `CODEX_HOME` 时使用 `~/.codex/cache/codex-plugin-updater/`。每个插件使用一个固定文件。摘要算法版本计入缓存键，规则变化后会重新计算，旧版目录原样保留。命中缓存时，脚本仍会核对本机文件。
 
 缓存 JSON 或摘要格式损坏时，脚本会提示并重新计算该插件的摘要。写入前会再次核对市场条目和插件来源。如果检查期间发生变化，脚本会报告失败，保留原缓存。
 
@@ -52,19 +57,19 @@ Codex Plugin Updater 可以一次检查多个市场，列出已启用且内容�
 
 ```bash
 # 日常检查，仅查询已登记的非内置市场
-node plugins/forge-update/skills/update-codex-plugins/scripts/update.mjs --dry-run
+node plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/update.mjs --dry-run
 
 # 额外查询全局插件列表，查找隐式市场
-node plugins/forge-update/skills/update-codex-plugins/scripts/update.mjs --dry-run --include-implicit
+node plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/update.mjs --dry-run --include-implicit
 
 # 只检查 agent-forge，跳过 postman
-node plugins/forge-update/skills/update-codex-plugins/scripts/update.mjs --marketplace agent-forge --exclude postman
+node plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/update.mjs --marketplace agent-forge --exclude postman
 ```
 
 先核对 `targets`，再把确认要更新的插件列在 `--apply` 后。脚本会重新检查，跳过内容相同的插件。以下示例要求两个插件都已安装且启用。
 
 ```bash
-node plugins/forge-update/skills/update-codex-plugins/scripts/update.mjs --apply humanizer@agent-forge obsidian@agent-forge
+node plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/update.mjs --apply humanizer@agent-forge obsidian@agent-forge
 ```
 
 如果某个 Git 市场有插件需要更新，脚本会在安装前刷新该市场一次。一个市场刷新失败，不影响其他市场。核对上游后，脚本会在安装前再次检查插件的启用状态和市场来源。已禁用、已移除或来源变化的插件会停止更新并报错。

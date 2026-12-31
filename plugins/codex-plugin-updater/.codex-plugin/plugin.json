@@ -1,0 +1,24 @@
+{
+  "name": "codex-plugin-updater",
+  "version": "0.9.1",
+  "description": "检查多个市场的 Codex 插件更新，按需安装。",
+  "author": {
+    "name": "Agent Forge"
+  },
+  "homepage": "https://github.com/wei-3/agent-forge/tree/main/plugins/codex-plugin-updater",
+  "repository": "https://github.com/wei-3/agent-forge",
+  "skills": "./skills/",
+  "interface": {
+    "websiteURL": "https://github.com/wei-3/agent-forge/tree/main/plugins/codex-plugin-updater",
+    "displayName": "Codex Plugin Updater",
+    "shortDescription": "查看并选择要更新的 Codex 插件。",
+    "longDescription": "检查多个市场中已启用的 Codex 插件，只列出内容有变化的插件。你可以只看结果，也可以选择插件，确认后再更新。",
+    "developerName": "Agent Forge",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": "检查已登记的非内置市场，列出有变化的 Codex 插件。"
+  }
+}

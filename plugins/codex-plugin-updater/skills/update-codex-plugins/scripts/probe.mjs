@@ -138,7 +138,7 @@ export function createProbe(home = process.env.CODEX_HOME || join(homedir(), '.c
   const roots = new Map();
   const expected = new Map();
   const scratch = [];
-  const cache = deps.cache ?? join(home, 'cache/forge-update');
+  const cache = deps.cache ?? join(home, 'cache/codex-plugin-updater');
   const query = concurrencyLimit(10);
   const download = concurrencyLimit(3);
   const lookup = (url, ref) => query(() => (deps.remote ?? remote)(url, ref));

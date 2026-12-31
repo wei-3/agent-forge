@@ -164,9 +164,9 @@
       "category": "Productivity"
     },
     {
-      "name": "forge-update",
-      "description": "一次检查多个市场，按需更新已启用的 Codex 插件。",
-      "source": "./plugins/forge-update",
+      "name": "codex-plugin-updater",
+      "description": "检查多个市场的 Codex 插件更新，按需安装。",
+      "source": "./plugins/codex-plugin-updater",
       "category": "Developer Tools"
     },
     {

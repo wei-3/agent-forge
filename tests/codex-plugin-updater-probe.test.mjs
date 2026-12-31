@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { mkdirSync, mkdtempSync, mkdtempDisposableSync, readFileSync, readdirSync, renameSync, writeFileSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { digestTree, createProbe } from '../plugins/forge-update/skills/update-codex-plugins/scripts/probe.mjs';
-import { update } from '../plugins/forge-update/skills/update-codex-plugins/scripts/update.mjs';
+import { digestTree, createProbe } from '../plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/probe.mjs';
+import { update } from '../plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/update.mjs';
 
 test('content comparison covers paths, executable mode and stable JSON manifests', () => {
   const root = mkdtempSync(join(tmpdir(), 'forge-hash-'));
@@ -189,7 +189,7 @@ test('failed post-install verification expires just that candidate in the fixed 
   for (const p of installed) mkdirSync(join(dir, p.name, 'local'), { recursive: true });
   mkdirSync(join(root, '.agents/plugins'), { recursive: true });
   writeFileSync(join(root, '.agents/plugins/marketplace.json'), JSON.stringify({ plugins: installed }));
-  const cache = join(root, 'cache/forge-update');
+  const cache = join(root, 'cache/codex-plugin-updater');
   mkdirSync(join(cache, 'v5'), { recursive: true });
   writeFileSync(join(cache, 'v5/old.json'), 'old');
   const downloads = [];
