@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createProbe } from '../plugins/forge-update/skills/update-codex-plugins/scripts/probe.mjs';
-import { update } from '../plugins/forge-update/skills/update-codex-plugins/scripts/update.mjs';
+import { createProbe } from '../plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/probe.mjs';
+import { update } from '../plugins/codex-plugin-updater/skills/update-codex-plugins/scripts/update.mjs';
 
 const probe = { compare: () => true, verify: () => {} };
 
